@@ -1,320 +1,451 @@
 <!DOCTYPE html>
-<html lang="ja" style="background-color:#05070c;">
+<html lang="ja">
 <head>
-  <!-- 白飛び完全対策: 最優先でダークテーマと背景色を指定 -->
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#05070c">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="365継続">
+  <meta name="apple-mobile-web-app-title" content="365日 継続">
+  <meta name="theme-color" id="metaThemeColor" content="#05070c">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="icon.png">
   <title>365日 継続システム</title>
 
-  <!-- ホーム画面アイコン設定 -->
-  <link rel="apple-touch-icon" href="icon.jpeg">
-  <link rel="icon" href="icon.png">
-
-  <!-- 初回描画の白飛びを防ぐクリティカルCSS -->
+  <!-- 白飛び防止: 最優先インラインスタイル -->
   <style>
     html, body {
-      background-color: #05070c !important;
-      color: #f2f5fa;
+      background: #05070c;
       margin: 0;
       padding: 0;
       min-height: 100%;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
     }
   </style>
 
+  <!-- 白飛び防止: 初回描画前に保存済みテーマと背景色を同期適用 -->
+  <script>
+    (function () {
+      var bgMap = {
+        dark: '#05070c',
+        chiikawa: '#FFF4F8',
+        usagi: '#FFFBE6',
+        purin: '#FFF6CC',
+        midnight: '#090614'
+      };
+      var savedTheme = 'dark';
+      try {
+        var raw = localStorage.getItem('habit365_v4_state') || localStorage.getItem('habit365_v3_state');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.theme && bgMap[parsed.theme]) {
+            savedTheme = parsed.theme;
+          }
+        }
+      } catch (e) {}
+      var bg = bgMap[savedTheme] || '#05070c';
+      document.documentElement.dataset.theme = savedTheme;
+      document.documentElement.style.backgroundColor = bg;
+      var meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', bg);
+    })();
+  </script>
+
   <style>
-    /* =========================================
-       デザインシステム & 4種のダークテーマ変数
-       ========================================= */
-    :root {
+    /* =========================================================
+       1. 着せ替えテーマ定義 (5種類)
+       ========================================================= */
+    :root,
+    [data-theme="dark"] {
       --bg-base: #05070c;
-      --bg-surface: #0d121d;
-      --bg-elevated: #141c2c;
-      --bg-glass: rgba(13, 18, 29, 0.84);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #f2f5fa;
-      --text-secondary: #8e9bb0;
-      --text-muted: #5a667a;
+      --bg-card: #0e131f;
+      --bg-elevated: #161e30;
+      --bg-input: #090d16;
+      --bg-header: rgba(5, 7, 12, 0.88);
+      --bg-nav: rgba(10, 14, 24, 0.94);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-main: #f3f6fc;
+      --text-sub: #8f9bb3;
+      --text-muted: #5d6980;
       --accent: #22d3ee;
-      --accent-2: #3b82f6;
-      --accent-glow: rgba(34, 211, 238, 0.35);
+      --accent-2: #10b981;
       --accent-soft: rgba(34, 211, 238, 0.14);
+      --accent-glow: rgba(34, 211, 238, 0.38);
+      --accent-text: #041016;
+      --ring-track: rgba(255, 255, 255, 0.08);
       --success: #10b981;
-      --warning: #f59e0b;
       --danger: #ef4444;
+      --lv1-color: #38bdf8;
+      --lv2-color: #10b981;
+      --lv3-color: #f59e0b;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
+      color-scheme: dark;
     }
 
-    [data-theme="gold"] {
-      --accent: #f59e0b;
-      --accent-2: #fde047;
-      --accent-glow: rgba(245, 158, 11, 0.35);
-      --accent-soft: rgba(245, 158, 11, 0.14);
+    [data-theme="chiikawa"] {
+      --bg-base: #FFF4F8;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #FFF9FB;
+      --bg-input: #FFF6FA;
+      --bg-header: rgba(255, 244, 248, 0.92);
+      --bg-nav: rgba(255, 255, 255, 0.95);
+      --border: #FFC4DA;
+      --border-strong: #FFA3C6;
+      --text-main: #4A333B;
+      --text-sub: #8A6573;
+      --text-muted: #B08D9A;
+      --accent: #FF7AA8;
+      --accent-2: #7CC8F8;
+      --accent-soft: rgba(255, 122, 168, 0.16);
+      --accent-glow: rgba(255, 122, 168, 0.36);
+      --accent-text: #FFFFFF;
+      --ring-track: rgba(255, 122, 168, 0.16);
+      --success: #52C48A;
+      --danger: #F05A7E;
+      --lv1-color: #7CC8F8;
+      --lv2-color: #FF7AA8;
+      --lv3-color: #FF9F43;
+      --shadow-card: 0 8px 24px rgba(255, 122, 168, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      color-scheme: light;
     }
 
-    [data-theme="violet"] {
+    [data-theme="usagi"] {
+      --bg-base: #FFFBE6;
+      --bg-card: #FFFDF4;
+      --bg-elevated: #FFF6CC;
+      --bg-input: #FFFFFF;
+      --bg-header: rgba(255, 251, 230, 0.92);
+      --bg-nav: rgba(255, 253, 244, 0.96);
+      --border: #FFD966;
+      --border-strong: #F2C037;
+      --text-main: #473524;
+      --text-sub: #856B4E;
+      --text-muted: #AE9476;
+      --accent: #F2A900;
+      --accent-2: #FF7043;
+      --accent-soft: rgba(242, 169, 0, 0.18);
+      --accent-glow: rgba(255, 112, 67, 0.35);
+      --accent-text: #FFFFFF;
+      --ring-track: rgba(242, 169, 0, 0.18);
+      --success: #4BB56E;
+      --danger: #E8503A;
+      --lv1-color: #5CB8FF;
+      --lv2-color: #F2A900;
+      --lv3-color: #FF7043;
+      --shadow-card: 0 8px 24px rgba(242, 169, 0, 0.14);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      color-scheme: light;
+    }
+
+    [data-theme="purin"] {
+      --bg-base: #FFF6CC;
+      --bg-card: #FFFDF2;
+      --bg-elevated: #FFF0B3;
+      --bg-input: #FFFFFF;
+      --bg-header: rgba(255, 246, 204, 0.92);
+      --bg-nav: rgba(255, 253, 242, 0.96);
+      --border: #E8C57B;
+      --border-strong: #C99A49;
+      --text-main: #4A2E19;
+      --text-sub: #7D5538;
+      --text-muted: #A67E5E;
+      --accent: #6B3E1E;
+      --accent-2: #F2B705;
+      --accent-soft: rgba(107, 62, 30, 0.12);
+      --accent-glow: rgba(242, 183, 5, 0.38);
+      --accent-text: #FFFDF2;
+      --ring-track: rgba(107, 62, 30, 0.14);
+      --success: #4E9F5A;
+      --danger: #D94F4F;
+      --lv1-color: #E09F3E;
+      --lv2-color: #9C5A25;
+      --lv3-color: #6B3E1E;
+      --shadow-card: 0 8px 24px rgba(107, 62, 30, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      color-scheme: light;
+    }
+
+    [data-theme="midnight"] {
+      --bg-base: #090614;
+      --bg-card: #130e26;
+      --bg-elevated: #1c1538;
+      --bg-input: #0c081a;
+      --bg-header: rgba(9, 6, 20, 0.88);
+      --bg-nav: rgba(14, 10, 30, 0.94);
+      --border: rgba(192, 132, 252, 0.16);
+      --border-strong: rgba(192, 132, 252, 0.32);
+      --text-main: #f5f3ff;
+      --text-sub: #a59ec9;
+      --text-muted: #6c6591;
       --accent: #a855f7;
-      --accent-2: #6366f1;
-      --accent-glow: rgba(168, 85, 247, 0.38);
-      --accent-soft: rgba(168, 85, 247, 0.15);
+      --accent-2: #ec4899;
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-glow: rgba(236, 72, 153, 0.42);
+      --accent-text: #ffffff;
+      --ring-track: rgba(192, 132, 252, 0.14);
+      --success: #34d399;
+      --danger: #fb7185;
+      --lv1-color: #60a5fa;
+      --lv2-color: #a855f7;
+      --lv3-color: #ec4899;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      color-scheme: dark;
     }
 
-    [data-theme="crimson"] {
-      --accent: #f43f5e;
-      --accent-2: #fb923c;
-      --accent-glow: rgba(244, 63, 94, 0.36);
-      --accent-soft: rgba(244, 63, 94, 0.14);
-    }
-
+    /* =========================================================
+       2. ベース & スプラッシュ画面
+       ========================================================= */
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* =========================================
-       スプラッシュスクリーン（白飛び防止オーバーレイ）
-       ========================================= */
-    #splash-screen {
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    #appSplash {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background-color: #05070c;
+      background-color: var(--bg-base);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      gap: 14px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
-    #splash-screen.hidden {
+    #appSplash.fade-out {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
     .splash-ring {
-      width: 92px;
-      height: 92px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
-      border: 3px solid rgba(34, 211, 238, 0.15);
+      border: 4px solid var(--ring-track);
       border-top-color: var(--accent);
       border-right-color: var(--accent-2);
-      box-shadow: 0 0 28px var(--accent-glow), inset 0 0 18px var(--accent-soft);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: splashSpin 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      box-shadow: 0 0 24px var(--accent-glow);
+      animation: spin 0.85s linear infinite;
     }
-    .splash-mark {
-      position: absolute;
-      font-size: 22px;
+    .splash-label {
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      color: var(--text-primary);
-      text-shadow: 0 0 14px var(--accent-glow);
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
     }
-    .splash-sub {
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-    }
-    @keyframes splashSpin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* =========================================
-       iPhone 16 ダイナミックアイランド完全回避レイアウト
-       ========================================= */
-    .status-bar-shield {
+    /* =========================================================
+       3. iPhone 16 ダイナミックアイランド完全回避ヘッダー
+       ========================================================= */
+    .safe-top-shield {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: env(safe-area-inset-top, 0px);
-      background: rgba(5, 7, 12, 0.9);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      z-index: 90;
+      height: max(env(safe-area-inset-top, 0px), 14px);
+      background: var(--bg-base);
+      z-index: 100;
       pointer-events: none;
     }
 
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 80;
-      background: rgba(5, 7, 12, 0.86);
+      z-index: 90;
+      background: var(--bg-header);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
       padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
-      padding-bottom: 14px;
-      padding-left: 20px;
-      padding-right: 20px;
+      padding-bottom: 12px;
+      padding-left: 16px;
+      padding-right: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* PWAホーム画面起動時（iPhone 16 Dynamic Island 下端に確実に余裕を持たせる） */
-    @media (display-mode: standalone) {
+    @media all and (display-mode: standalone) {
       .app-header {
-        padding-top: max(calc(env(safe-area-inset-top, 0px) + 18px), 68px);
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 56px) + 12px);
       }
     }
 
-    .header-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .header-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0;
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 8px;
-    }
-    .header-date {
-      font-size: 12px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .ai-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-    .ai-pill.connected {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
-    }
-    .ai-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--text-muted);
-    }
-    .ai-pill.connected .ai-dot {
-      background: #10b981;
-      box-shadow: 0 0 8px #10b981;
-    }
-
-    /* =========================================
-       メインコンテンツ領域
-       ========================================= */
-    .app-main {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 16px 16px calc(92px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-      animation: fadeSlide 0.22s ease;
-    }
-    .tab-panel.active {
-      display: flex;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* カード共通スタイル */
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
-    }
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
       gap: 10px;
+      min-width: 0;
     }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .card-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin: 2px 0 0;
-    }
-
-    /* =========================================
-       エナジーリング（Todayタブ）
-       ========================================= */
-    .ring-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 22px 18px 18px;
-      background: radial-gradient(circle at 50% 0%, var(--accent-soft), var(--bg-surface) 70%);
-    }
-    .ring-wrap {
-      position: relative;
-      width: 196px;
-      height: 196px;
+    .mascot-badge {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
+      box-shadow: 0 4px 12px var(--accent-soft);
+      overflow: hidden;
+    }
+    .header-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-tagline {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .theme-quick-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px var(--accent-soft);
+    }
+    .theme-quick-btn:active { transform: scale(0.95); }
+
+    /* =========================================================
+       4. メイン領域・カード
+       ========================================================= */
+    .app-main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.2s ease;
+    }
+    .tab-view.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin: 2px 0 0;
+    }
+
+    /* =========================================================
+       5. エナジーリング & サマリー
+       ========================================================= */
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at 50% 0%, var(--accent-soft), var(--bg-card) 72%);
+      padding: 20px 16px 16px;
+    }
+    .hero-date-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+    .ring-box {
+      position: relative;
+      width: 186px;
+      height: 186px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
     }
     .ring-svg {
-      width: 196px;
-      height: 196px;
+      width: 186px;
+      height: 186px;
       transform: rotate(-90deg);
       overflow: visible;
     }
     .ring-track {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.07);
-      stroke-width: 12;
+      stroke: var(--ring-track);
+      stroke-width: 13;
     }
-    .ring-progress {
+    .ring-fill {
       fill: none;
-      stroke: url(#ringGrad);
-      stroke-width: 12;
+      stroke: url(#energyGrad);
+      stroke-width: 13;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 0 10px var(--accent-glow));
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 8px var(--accent-glow));
     }
     .ring-center {
       position: absolute;
@@ -324,312 +455,436 @@
       align-items: center;
       justify-content: center;
     }
-    .ring-percent {
-      font-size: 42px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+    .ring-pct {
+      font-size: 40px;
+      font-weight: 900;
       line-height: 1;
+      letter-spacing: -0.03em;
     }
-    .ring-percent span {
-      font-size: 18px;
-      color: var(--text-secondary);
-      font-weight: 600;
+    .ring-pct small {
+      font-size: 17px;
+      color: var(--text-sub);
+      font-weight: 700;
     }
-    .ring-label {
+    .ring-count {
       font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 6px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 5px;
     }
 
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      width: 100%;
-    }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 10px 8px;
-    }
-    .stat-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-    .stat-val.accent {
-      color: var(--accent);
-    }
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    /* =========================================
-       DDA（動的難易度調整）カード
-       ========================================= */
-    .dda-modes {
+    .hero-kpis {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 12px;
+      width: 100%;
     }
-    .dda-btn {
+    .kpi-mini {
       background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      text-align: center;
+    }
+    .kpi-mini-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .kpi-mini-val.accent { color: var(--accent); }
+    .kpi-mini-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       6. レベル一括切替・タグ・習慣カード
+       ========================================================= */
+    .bulk-level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .bulk-lv-btn {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
       border-radius: var(--radius-sm);
       padding: 10px 6px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: all 0.2s ease;
       text-align: center;
+      transition: all 0.16s ease;
     }
-    .dda-btn small {
+    .bulk-lv-btn small {
       display: block;
       font-size: 10px;
-      font-weight: 500;
+      font-weight: 700;
       margin-top: 2px;
-      opacity: 0.78;
+      opacity: 0.9;
     }
-    .dda-btn.active {
+    .bulk-lv-btn.active {
       background: var(--accent-soft);
       border-color: var(--accent);
-      color: var(--text-primary);
-      box-shadow: 0 0 14px var(--accent-glow);
+      color: var(--text-main);
+      box-shadow: 0 4px 14px var(--accent-soft);
     }
 
-    /* =========================================
-       習慣チェックリスト
-       ========================================= */
+    .tag-filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tag-filter-row::-webkit-scrollbar { display: none; }
+    .tag-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tag-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
     .habit-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .habit-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .habit-card {
       background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
-      transition: all 0.2s ease;
+      padding: 13px;
+      transition: all 0.18s ease;
     }
-    .habit-item.done {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.35);
+    .habit-card.done {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 10%, var(--bg-card));
     }
-    .habit-check {
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
+    .habit-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .check-circle {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
       border-radius: 50%;
       border: 2px solid var(--border-strong);
-      background: transparent;
+      background: var(--bg-card);
+      color: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: transparent;
-      transition: all 0.2s ease;
-      padding: 0;
+      margin-top: 2px;
+      transition: all 0.18s ease;
     }
-    .habit-item.done .habit-check {
+    .habit-card.done .check-circle {
       background: var(--success);
       border-color: var(--success);
-      color: #05070c;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
     }
-    .habit-info {
+    .habit-body {
       flex: 1;
       min-width: 0;
-      cursor: pointer;
     }
-    .habit-name {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-    .habit-item.done .habit-name {
-      text-decoration: line-through;
-      color: var(--text-secondary);
-    }
-    .habit-meta {
+    .habit-title-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 4px;
       flex-wrap: wrap;
     }
-    .tag-badge {
+    .habit-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .habit-card.done .habit-title {
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+    .tag-pill {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
     }
-    .lv-badge {
+    .rate-pill {
       font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
+      font-weight: 800;
+      padding: 2px 8px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
     }
-    .habit-edit-btn {
+    .habit-action-text {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .habit-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .icon-btn {
       background: transparent;
       border: none;
       color: var(--text-muted);
-      padding: 8px;
+      font-size: 15px;
+      padding: 5px 6px;
       cursor: pointer;
       border-radius: 8px;
-      font-size: 16px;
     }
-    .habit-edit-btn:active {
-      background: rgba(255, 255, 255, 0.08);
+    .icon-btn:active { background: var(--bg-card); }
+    .icon-btn.del { color: var(--danger); opacity: 0.8; }
+
+    .card-lv-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .card-lv-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card-lv-btn.active[data-lv="1"] {
+      background: color-mix(in srgb, var(--lv1-color) 18%, var(--bg-card));
+      border-color: var(--lv1-color);
+      color: var(--text-main);
+    }
+    .card-lv-btn.active[data-lv="2"] {
+      background: color-mix(in srgb, var(--lv2-color) 18%, var(--bg-card));
+      border-color: var(--lv2-color);
+      color: var(--text-main);
+    }
+    .card-lv-btn.active[data-lv="3"] {
+      background: color-mix(in srgb, var(--lv3-color) 18%, var(--bg-card));
+      border-color: var(--lv3-color);
+      color: var(--text-main);
     }
 
-    /* =========================================
-       ボタン・入力フォーム共通
-       ========================================= */
+    /* =========================================================
+       7. ボタン・フォーム・ジャーナル
+       ========================================================= */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       border: none;
       border-radius: var(--radius-sm);
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
-      transition: all 0.18s ease;
       font-family: inherit;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #05070c;
-      box-shadow: 0 6px 20px var(--accent-glow);
+      color: var(--accent-text);
+      box-shadow: 0 6px 18px var(--accent-soft);
     }
     .btn-secondary {
       background: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
     }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
     }
-    .btn-sm {
-      padding: 8px 12px;
-      font-size: 12px;
-    }
-    .btn-full {
-      width: 100%;
-    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-full { width: 100%; }
 
-    .form-group {
+    .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 5px;
+      margin-bottom: 12px;
     }
-    .form-label {
+    .field label {
       font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
+      font-weight: 800;
+      color: var(--text-sub);
     }
     .input, .select, .textarea {
       width: 100%;
-      background: #080c14;
-      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      color: var(--text-primary);
-      padding: 12px 14px;
-      font-size: 15px;
+      color: var(--text-main);
+      padding: 11px 12px;
+      font-size: 14px;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.2s;
     }
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--accent);
-    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
     .textarea {
-      min-height: 88px;
+      min-height: 82px;
       resize: vertical;
       line-height: 1.5;
     }
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
 
-    /* コンディション5段階 */
-    .mood-row {
+    .mood-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
     .mood-btn {
       background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 10px 4px;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 8px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
     }
-    .mood-btn span.emoji {
-      font-size: 18px;
-    }
+    .mood-btn span { font-size: 18px; }
     .mood-btn.active {
       background: var(--accent-soft);
       border-color: var(--accent);
-      color: var(--text-primary);
+      color: var(--text-main);
     }
 
-    /* =========================================
-       記録タブ（チャート・ヒートマップ）
-       ========================================= */
-    .segment {
+    /* =========================================================
+       8. 履歴 (カレンダー) & 分析チャート
+       ========================================================= */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-month-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .month-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: #080c14;
-      padding: 4px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      gap: 4px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
     }
-    .segment-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      padding: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 8px;
+    .month-dow {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+    .month-cell {
+      aspect-ratio: 1;
+      border-radius: 9px;
+      background: var(--ring-track);
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
       cursor: pointer;
+      padding: 2px;
     }
-    .segment-btn.active {
+    .month-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+    .month-cell.lv1 { background: color-mix(in srgb, var(--accent) 24%, var(--bg-card)); color: var(--text-main); }
+    .month-cell.lv2 { background: color-mix(in srgb, var(--accent) 52%, var(--bg-card)); color: var(--text-main); }
+    .month-cell.lv3 { background: var(--accent); color: var(--accent-text); }
+    .month-cell.today { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+    .month-cell.selected { border-color: var(--text-main); transform: scale(1.04); }
+    .month-cell small {
+      font-size: 8px;
+      opacity: 0.85;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    .kpi-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .kpi-card {
       background: var(--bg-elevated);
-      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .lv-ratio-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--ring-track);
+      margin: 10px 0 8px;
+    }
+    .lv-ratio-seg { height: 100%; transition: width 0.35s ease; }
+    .lv-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
     }
 
     .bar-chart {
@@ -637,24 +892,23 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 6px;
-      height: 150px;
-      padding-top: 16px;
-      margin-top: 12px;
+      height: 145px;
+      padding-top: 12px;
     }
     .bar-col {
       flex: 1;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      height: 100%;
       justify-content: flex-end;
-      gap: 6px;
+      gap: 5px;
     }
     .bar-track {
       width: 100%;
       max-width: 28px;
       flex: 1;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--ring-track);
       border-radius: 8px;
       display: flex;
       align-items: flex-end;
@@ -664,244 +918,263 @@
       width: 100%;
       background: linear-gradient(180deg, var(--accent), var(--accent-2));
       border-radius: 8px;
-      transition: height 0.4s ease;
+      transition: height 0.35s ease;
     }
     .bar-lbl {
       font-size: 10px;
-      color: var(--text-secondary);
+      font-weight: 700;
+      color: var(--text-sub);
     }
 
-    /* 12週間ヒートマップ */
-    .heatmap-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 4px;
-      margin-top: 10px;
-    }
-    .hm-col {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .hm-cell {
-      aspect-ratio: 1;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .hm-cell.lv1 { background: rgba(34, 211, 238, 0.25); }
-    .hm-cell.lv2 { background: rgba(34, 211, 238, 0.5); }
-    .hm-cell.lv3 { background: rgba(34, 211, 238, 0.78); }
-    .hm-cell.lv4 { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
-
-    /* タグ別バー */
-    .tag-stat-row {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-    .tag-stat-top {
+    .tag-bar-row { margin-bottom: 10px; }
+    .tag-bar-top {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
     }
-    .progress-rail {
+    .rail {
       height: 8px;
-      background: rgba(255, 255, 255, 0.07);
       border-radius: 999px;
+      background: var(--ring-track);
       overflow: hidden;
     }
-    .progress-fill {
+    .rail-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
       border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
     }
 
-    /* =========================================
-       エラー詳細診断パネル（Settings & Analytics共通）
-       ========================================= */
-    .diag-box {
-      display: none;
-      margin-top: 14px;
-      background: #09060a;
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      border-radius: var(--radius-md);
-      padding: 14px;
-    }
-    .diag-box.visible {
-      display: block;
-    }
-    .diag-head {
-      display: flex;
+    .mode-badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .diag-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #f87171;
-    }
-    .diag-hint {
-      font-size: 12px;
-      line-height: 1.55;
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-    .diag-pre {
-      margin: 0;
-      padding: 10px;
-      background: #04060a;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      gap: 5px;
       font-size: 11px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-      word-break: break-all;
-      max-height: 240px;
-      overflow-y: auto;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
     }
-
-    /* AIコーチング出力 */
+    .mode-badge.on {
+      border-color: var(--success);
+      color: var(--success);
+      background: color-mix(in srgb, var(--success) 14%, var(--bg-card));
+    }
     .ai-output {
-      font-size: 14px;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 13px;
       line-height: 1.7;
-      color: var(--text-primary);
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .ai-output h4 {
-      margin: 14px 0 6px;
-      color: var(--accent);
-      font-size: 14px;
-    }
 
-    /* テーマ選択 */
+    /* =========================================================
+       9. 設定（着せ替え・達成率カスタマイズ・API診断）
+       ========================================================= */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
     .theme-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
       cursor: pointer;
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 700;
+      text-align: center;
+      color: var(--text-main);
+      transition: all 0.16s ease;
     }
     .theme-card.active {
       border-color: var(--accent);
       background: var(--accent-soft);
+      box-shadow: 0 4px 14px var(--accent-soft);
     }
-    .theme-swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
+    .theme-preview-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.08);
+    }
+    .theme-name { font-size: 13px; font-weight: 800; }
+    .theme-desc { font-size: 10px; color: var(--text-sub); font-weight: 600; }
+
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .weight-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+    .weight-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+    .weight-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .weight-input-wrap input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 7px 6px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+    .weight-input-wrap span {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
     }
 
-    /* =========================================
-       ボトムナビゲーション（iPhoneホームバー回避）
-       ========================================= */
+    .diag-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--danger) 10%, var(--bg-card));
+      border: 1.5px solid var(--danger);
+    }
+    .diag-box.show { display: block; }
+    .diag-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .diag-title { font-size: 12px; font-weight: 800; color: var(--danger); }
+    .diag-hint {
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 9px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .diag-pre {
+      margin: 0;
+      padding: 9px;
+      border-radius: 8px;
+      background: #0a0c12;
+      color: #dbe4f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* =========================================================
+       10. 4タブ ボトムナビ・モーダル・トースト
+       ========================================================= */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 85;
-      background: rgba(9, 13, 22, 0.92);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid var(--border-subtle);
+      z-index: 90;
+      background: var(--bg-nav);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       padding-top: 8px;
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
     }
-    .nav-btn {
+    .nav-item {
       background: transparent;
       border: none;
       color: var(--text-muted);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 4px 0;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
       cursor: pointer;
+      padding: 4px 0;
       font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      transition: color 0.18s;
     }
-    .nav-btn svg {
-      width: 22px;
-      height: 22px;
-      stroke-width: 2;
-    }
-    .nav-btn.active {
-      color: var(--accent);
-    }
+    .nav-item svg { width: 22px; height: 22px; stroke-width: 2.2; }
+    .nav-item.active { color: var(--accent); }
 
-    /* =========================================
-       モーダル & トースト通知（alert/confirm不使用）
-       ========================================= */
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 200;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-bg.open { display: flex; }
     .modal-sheet {
       width: 100%;
       max-width: 520px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 18px;
       margin-bottom: env(safe-area-inset-bottom, 0px);
-      max-height: 85vh;
+      max-height: 86vh;
       overflow-y: auto;
     }
 
     #toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 74px);
+      top: calc(max(env(safe-area-inset-top, 0px), 24px) + 64px);
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
+      transform: translateX(-50%) translateY(-14px);
       z-index: 300;
-      background: #141c2c;
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      padding: 10px 18px;
+      background: var(--text-main);
+      color: var(--bg-card);
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s ease;
-      white-space: nowrap;
+      transition: all 0.22s ease;
       max-width: 90vw;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -911,478 +1184,677 @@
     }
   </style>
 </head>
-<body style="background-color:#05070c;">
-
-  <!-- 起動時の白飛び防止スプラッシュ -->
-  <div id="splash-screen" aria-hidden="true">
-    <div style="position:relative; display:flex; align-items:center; justify-content:center;">
-      <div class="splash-ring"></div>
-      <div class="splash-mark">365</div>
-    </div>
-    <div class="splash-sub">365日 継続システム</div>
+<body>
+  <!-- 起動時スプラッシュ -->
+  <div id="appSplash" aria-hidden="true">
+    <div class="splash-ring"></div>
+    <div class="splash-label">365日 継続システム</div>
   </div>
 
-  <!-- ダイナミックアイランド保護シールド -->
-  <div class="status-bar-shield"></div>
+  <!-- iPhone 16 ダイナミックアイランド上部シールド -->
+  <div class="safe-top-shield"></div>
 
   <!-- ヘッダー -->
   <header class="app-header">
-    <div class="header-title-wrap">
-      <h1 class="header-title">365日 継続システム</h1>
-      <div class="header-date" id="header-date">----</div>
+    <div class="header-left">
+      <div class="mascot-badge" id="headerMascot"></div>
+      <div class="header-titles">
+        <h1 class="app-title">365日 継続システム</h1>
+        <div class="app-tagline" id="headerTagline">今日も一歩ずつ積み上げよう</div>
+      </div>
     </div>
-    <div class="ai-pill" id="header-ai-pill">
-      <span class="ai-dot"></span>
-      <span id="header-ai-text">ローカル分析</span>
-    </div>
+    <button class="theme-quick-btn" onclick="openModal('themeModal')" aria-label="着せ替え">
+      <span>🎨</span><span>着せ替え</span>
+    </button>
   </header>
 
-  <!-- トースト通知 -->
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- メインコンテンツ -->
   <main class="app-main">
-
     <!-- ==================== TAB 1: 今日 (Today) ==================== -->
-    <section class="tab-panel active" id="tab-today">
+    <section class="tab-view active" id="view-today">
       <!-- エナジーリング -->
-      <div class="card ring-hero">
-        <div class="ring-wrap">
-          <svg class="ring-svg" viewBox="0 0 196 196">
+      <div class="card hero-card">
+        <div class="hero-date-label" id="todayDateLabel">----</div>
+        <div class="ring-box">
+          <svg class="ring-svg" viewBox="0 0 186 186">
             <defs>
-              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id="energyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="var(--accent)" />
                 <stop offset="100%" stop-color="var(--accent-2)" />
               </linearGradient>
             </defs>
-            <circle class="ring-track" cx="98" cy="98" r="82"></circle>
-            <circle class="ring-progress" id="ring-circle" cx="98" cy="98" r="82" stroke-dasharray="515.22" stroke-dashoffset="515.22"></circle>
+            <circle class="ring-track" cx="93" cy="93" r="77"></circle>
+            <circle class="ring-fill" id="energyRingFill" cx="93" cy="93" r="77" stroke-dasharray="483.8" stroke-dashoffset="483.8"></circle>
           </svg>
           <div class="ring-center">
-            <div class="ring-percent" id="ring-percent">0<span>%</span></div>
-            <div class="ring-label" id="ring-sub">0 / 0 完了</div>
+            <div class="ring-pct" id="ringPct">0<small>%</small></div>
+            <div class="ring-count" id="ringCount">0 / 0 完了</div>
           </div>
         </div>
-        <div class="hero-stats">
-          <div class="stat-box">
-            <div class="stat-val accent" id="stat-streak">0日</div>
-            <div class="stat-lbl">連続継続</div>
+        <div class="hero-kpis">
+          <div class="kpi-mini">
+            <div class="kpi-mini-val accent" id="heroStreak">0日</div>
+            <div class="kpi-mini-lbl">連続継続</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-val" id="stat-milestone">0 / 365</div>
-            <div class="stat-lbl">年間達成</div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" id="heroDoneRatio">0 / 0</div>
+            <div class="kpi-mini-lbl">完了数</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-val" id="stat-7d">0%</div>
-            <div class="stat-lbl">直近7日</div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" id="heroActive">0 / 365</div>
+            <div class="kpi-mini-lbl">年間活動日</div>
           </div>
         </div>
       </div>
 
-      <!-- DDA（動的難易度調整） -->
+      <!-- 今日のレベル一括切替 -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
           <div>
-            <h2 class="card-title">動的難易度調整 (DDA)</h2>
-            <p class="card-sub" id="dda-desc">直近7日間の達成率から最適な負荷を提案します</p>
+            <h2 class="card-title">今日のレベル一括切替</h2>
+            <p class="card-sub">全習慣の今日のレベルと行動内容をまとめて切り替えます</p>
           </div>
-          <span class="lv-badge" id="dda-badge">スタンダード</span>
         </div>
-        <div class="dda-modes">
-          <button class="dda-btn" data-dda="recovery" onclick="setDdaMode('recovery')">
-            リカバリー
-            <small>Lv.1 優先</small>
+        <div class="bulk-level-grid" id="bulkLevelGrid">
+          <button class="bulk-lv-btn" data-bulk-lv="1" onclick="applyBulkLevel(todayStr, 1)">
+            Lv.1 ゆるめ
+            <small id="bulkLbl1">達成率 50%</small>
           </button>
-          <button class="dda-btn" data-dda="standard" onclick="setDdaMode('standard')">
-            スタンダード
-            <small>通常負荷</small>
+          <button class="bulk-lv-btn" data-bulk-lv="2" onclick="applyBulkLevel(todayStr, 2)">
+            Lv.2 標準
+            <small id="bulkLbl2">達成率 80%</small>
           </button>
-          <button class="dda-btn" data-dda="overcharge" onclick="setDdaMode('overcharge')">
-            オーバーチャージ
-            <small>高負荷挑戦</small>
+          <button class="bulk-lv-btn" data-bulk-lv="3" onclick="applyBulkLevel(todayStr, 3)">
+            Lv.3 本気
+            <small id="bulkLbl3">達成率 100%</small>
           </button>
         </div>
       </div>
 
-      <!-- 今日の習慣リスト -->
+      <!-- 習慣リスト -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
           <div>
             <h2 class="card-title">今日の習慣</h2>
-            <p class="card-sub">タップで完了・右アイコンで編集</p>
+            <p class="card-sub">各カードの Lv.1〜Lv.3 で個別にレベルと達成率を切替できます</p>
           </div>
           <button class="btn btn-primary btn-sm" onclick="openHabitModal()">＋ 追加</button>
         </div>
-        <div class="habit-list" id="habit-list"></div>
+        <div class="tag-filter-row" id="tagFilterRow"></div>
+        <div class="habit-list" id="todayHabitList" style="margin-top:10px;"></div>
       </div>
 
-      <!-- 今日の振り返り -->
+      <!-- 今日のジャーナル -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
           <div>
-            <h2 class="card-title">コンディション & 振り返り</h2>
-            <p class="card-sub">AIコーチングの分析精度が上がります</p>
+            <h2 class="card-title">今日の振り返り・メモ</h2>
+            <p class="card-sub">AI分析の参考データとしても使われます</p>
           </div>
         </div>
-        <div class="mood-row" id="mood-row">
-          <button class="mood-btn" data-mood="1" onclick="setMood(1)"><span class="emoji">😫</span>低調</button>
-          <button class="mood-btn" data-mood="2" onclick="setMood(2)"><span class="emoji">😕</span>疲れ</button>
-          <button class="mood-btn" data-mood="3" onclick="setMood(3)"><span class="emoji">😐</span>普通</button>
-          <button class="mood-btn" data-mood="4" onclick="setMood(4)"><span class="emoji">🙂</span>良好</button>
-          <button class="mood-btn" data-mood="5" onclick="setMood(5)"><span class="emoji">🔥</span>絶好調</button>
+        <div class="mood-grid" id="todayMoodGrid">
+          <button class="mood-btn" data-mood="1" onclick="setMood(todayStr, 1)"><span>😫</span>低調</button>
+          <button class="mood-btn" data-mood="2" onclick="setMood(todayStr, 2)"><span>😕</span>疲れ</button>
+          <button class="mood-btn" data-mood="3" onclick="setMood(todayStr, 3)"><span>😐</span>普通</button>
+          <button class="mood-btn" data-mood="4" onclick="setMood(todayStr, 4)"><span>🙂</span>良好</button>
+          <button class="mood-btn" data-mood="5" onclick="setMood(todayStr, 5)"><span>🔥</span>絶好調</button>
         </div>
-        <textarea class="textarea" id="journal-input" placeholder="今日の気づき、つまずいた点、明日意識したいこと..."></textarea>
-        <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-          <button class="btn btn-secondary btn-sm" onclick="saveJournal()">振り返りを保存</button>
+        <textarea class="textarea" id="todayJournalMemo" placeholder="今日の気づき、できたこと、明日の自分へのメモ..."></textarea>
+        <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="saveJournal(todayStr, 'todayJournalMemo')">振り返りを保存</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: 記録 (Progress) ==================== -->
-    <section class="tab-panel" id="tab-progress">
+    <!-- ==================== TAB 2: 履歴 (History) ==================== -->
+    <section class="tab-view" id="view-history">
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">達成サマリー</h2>
-        </div>
-        <div class="hero-stats" style="grid-template-columns: repeat(2, 1fr);">
-          <div class="stat-box">
-            <div class="stat-val accent" id="prog-streak">0日</div>
-            <div class="stat-lbl">現在の連続記録</div>
+        <div class="kpi-grid-2">
+          <div class="kpi-card">
+            <div class="kpi-val accent" id="hist7Avg">0%</div>
+            <div class="kpi-lbl">直近7日間 平均達成率</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-val" id="prog-best">0日</div>
-            <div class="stat-lbl">最長連続記録</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="prog-7avg">0%</div>
-            <div class="stat-lbl">直近7日平均</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="prog-active">0日</div>
-            <div class="stat-lbl">累計活動日数</div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="hist30Avg">0%</div>
+            <div class="kpi-lbl">直近30日間 平均達成率</div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">達成率推移</h2>
+        <div class="cal-nav">
+          <button class="btn btn-secondary btn-sm" onclick="shiftHistoryMonth(-1)">◀ 前月</button>
+          <div class="cal-month-title" id="histMonthTitle">----</div>
+          <button class="btn btn-secondary btn-sm" onclick="shiftHistoryMonth(1)">翌月 ▶</button>
         </div>
-        <div class="segment">
-          <button class="segment-btn active" data-range="daily" onclick="setChartRange('daily')">日別 (7日)</button>
-          <button class="segment-btn" data-range="weekly" onclick="setChartRange('weekly')">週別 (6週)</button>
-          <button class="segment-btn" data-range="monthly" onclick="setChartRange('monthly')">月別 (6ヶ月)</button>
-        </div>
-        <div class="bar-chart" id="progress-chart"></div>
+        <div class="month-grid" id="historyCalendar"></div>
       </div>
 
+      <!-- 選択日の詳細・編集 -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
           <div>
-            <h2 class="card-title">12週間ヒートマップ</h2>
-            <p class="card-sub">色が濃いほど当日の達成率が高いことを示します</p>
+            <h2 class="card-title" id="histSelectedDateTitle">----</h2>
+            <p class="card-sub" id="histSelectedRateSub">達成率: 0%</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="selectHistoryDate(todayStr)">今日へ</button>
+        </div>
+        <div class="habit-list" id="historyHabitList"></div>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="font-size:12px; font-weight:800; color:var(--text-sub); margin-bottom:8px;">この日の振り返りメモ</div>
+          <div class="mood-grid" id="histMoodGrid">
+            <button class="mood-btn" data-mood="1" onclick="setMood(historySelectedDate, 1)"><span>😫</span>低調</button>
+            <button class="mood-btn" data-mood="2" onclick="setMood(historySelectedDate, 2)"><span>😕</span>疲れ</button>
+            <button class="mood-btn" data-mood="3" onclick="setMood(historySelectedDate, 3)"><span>😐</span>普通</button>
+            <button class="mood-btn" data-mood="4" onclick="setMood(historySelectedDate, 4)"><span>🙂</span>良好</button>
+            <button class="mood-btn" data-mood="5" onclick="setMood(historySelectedDate, 5)"><span>🔥</span>絶好調</button>
+          </div>
+          <textarea class="textarea" id="histJournalMemo" placeholder="この日のメモを入力..."></textarea>
+          <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="saveJournal(historySelectedDate, 'histJournalMemo')">この日のメモを保存</button>
           </div>
         </div>
-        <div class="heatmap-grid" id="heatmap-grid"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">タグ別パフォーマンス (直近14日)</h2>
-        </div>
-        <div id="tag-breakdown"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">最近の振り返りログ</h2>
-        </div>
-        <div id="journal-history" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
     </section>
 
     <!-- ==================== TAB 3: AI分析 (Analytics) ==================== -->
-    <section class="tab-panel" id="tab-analytics">
+    <section class="tab-view" id="view-analytics">
       <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">AIパフォーマンス・コーチング</h2>
-            <p class="card-sub">継続データと振り返りから改善策を自動生成</p>
+        <div class="card-head">
+          <h2 class="card-title">レベル加重 達成率サマリー</h2>
+        </div>
+        <div class="kpi-grid-2">
+          <div class="kpi-card">
+            <div class="kpi-val accent" id="anStreak">0日</div>
+            <div class="kpi-lbl">現在の連続日数</div>
           </div>
-          <div class="ai-pill" id="analytics-ai-pill">
-            <span class="ai-dot"></span>
-            <span id="analytics-ai-text">ローカル分析モード</span>
+          <div class="kpi-card">
+            <div class="kpi-val" id="an7Rate">0%</div>
+            <div class="kpi-lbl">直近7日間 平均達成率</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="anMonthRate">0%</div>
+            <div class="kpi-lbl">今月の平均達成率</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="anTotalDone">0回</div>
+            <div class="kpi-lbl">累計完了回数</div>
           </div>
         </div>
-        <button class="btn btn-primary btn-full" id="btn-run-ai" onclick="runAiCoaching()">
-          AIパフォーマンス診断を実行
-        </button>
 
-        <!-- Analytics側エラー詳細パネル -->
-        <div class="diag-box" id="analytics-diag">
-          <div class="diag-head">
-            <span class="diag-title">API接続エラー詳細</span>
-            <button class="btn btn-secondary btn-sm" onclick="copyLastDiagnostic()">エラー詳細をコピー</button>
+        <div style="margin-top:14px;">
+          <div style="font-size:12px; font-weight:800; color:var(--text-sub);">レベル別 達成内訳（全期間）</div>
+          <div class="lv-ratio-bar">
+            <div class="lv-ratio-seg" id="lvSeg1" style="background:var(--lv1-color); width:0%;"></div>
+            <div class="lv-ratio-seg" id="lvSeg2" style="background:var(--lv2-color); width:0%;"></div>
+            <div class="lv-ratio-seg" id="lvSeg3" style="background:var(--lv3-color); width:0%;"></div>
           </div>
-          <div class="diag-hint" id="analytics-diag-hint"></div>
-          <pre class="diag-pre" id="analytics-diag-pre"></pre>
-        </div>
-
-        <div id="ai-result-wrap" style="margin-top:16px; display:none;">
-          <div class="ai-output" id="ai-result-text"></div>
+          <div class="lv-legend">
+            <span id="lvCount1">Lv.1: 0回</span>
+            <span id="lvCount2">Lv.2: 0回</span>
+            <span id="lvCount3">Lv.3: 0回</span>
+          </div>
         </div>
       </div>
 
-      <!-- オフライン対応ローカル分析 -->
+      <!-- 週間推移 -->
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">即時ローカル診断</h2>
-          <span class="tag-badge">オフライン対応</span>
+        <div class="card-head">
+          <h2 class="card-title">直近7日間の達成率推移</h2>
         </div>
-        <div id="local-analytics" style="font-size:13px; line-height:1.7; color:var(--text-secondary);"></div>
+        <div class="bar-chart" id="chart7Days"></div>
+      </div>
+
+      <!-- 月間推移（直近4週） -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">週別 平均達成率（直近4週間）</h2>
+        </div>
+        <div class="bar-chart" id="chart4Weeks"></div>
+      </div>
+
+      <!-- タグ別達成率 -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">タグ別 平均達成率（直近14日）</h2>
+        </div>
+        <div id="tagBreakdown"></div>
+      </div>
+
+      <!-- Gemini AI コーチング -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Gemini AI コーチング診断</h2>
+            <p class="card-sub">レベル別達成率と振り返りメモをもとに分析します</p>
+          </div>
+          <span class="mode-badge" id="aiModeBadge">ローカル分析モード</span>
+        </div>
+        <button class="btn btn-primary btn-full" id="btnRunAi" onclick="runAiCoaching()">
+          ✨ AIコーチング診断を実行
+        </button>
+
+        <div class="diag-box" id="analyticsDiag">
+          <div class="diag-head">
+            <span class="diag-title">AI診断エラー詳細</span>
+            <button class="btn btn-secondary btn-sm" onclick="copyLastDiag()">エラー詳細をコピー</button>
+          </div>
+          <div class="diag-hint" id="analyticsDiagHint"></div>
+          <pre class="diag-pre" id="analyticsDiagPre"></pre>
+        </div>
+
+        <div class="ai-output" id="aiOutput" style="display:none;"></div>
       </div>
     </section>
 
     <!-- ==================== TAB 4: 設定 (Settings) ==================== -->
-    <section class="tab-panel" id="tab-settings">
-      <!-- Gemini AI 連携設定 -->
+    <section class="tab-view" id="view-settings">
+      <!-- 着せ替え -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🎨 着せ替えテーマ</h2>
+            <p class="card-sub">タップで配色・リング・マスコットを即時変更します</p>
+          </div>
+        </div>
+        <div class="theme-grid" id="settingsThemeGrid"></div>
+      </div>
+
+      <!-- レベル別達成率カスタマイズ -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">レベルごとの達成率設定</h2>
+            <p class="card-sub">1習慣を完了したときの達成率（%）を設定します</p>
+          </div>
+        </div>
+        <div class="weight-grid">
+          <div class="weight-box">
+            <label for="weightLv1">Lv.1 ゆるめ</label>
+            <div class="weight-input-wrap">
+              <input type="number" id="weightLv1" min="1" max="200" value="50"><span>%</span>
+            </div>
+          </div>
+          <div class="weight-box">
+            <label for="weightLv2">Lv.2 標準</label>
+            <div class="weight-input-wrap">
+              <input type="number" id="weightLv2" min="1" max="200" value="80"><span>%</span>
+            </div>
+          </div>
+          <div class="weight-box">
+            <label for="weightLv3">Lv.3 本気</label>
+            <div class="weight-input-wrap">
+              <input type="number" id="weightLv3" min="1" max="200" value="100"><span>%</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="resetLevelWeights()">初期値(50/80/100%)に戻す</button>
+          <button class="btn btn-primary btn-sm" onclick="saveLevelWeights()">達成率を保存</button>
+        </div>
+      </div>
+
+      <!-- Gemini API 設定 -->
+      <div class="card">
+        <div class="card-head">
           <div>
             <h2 class="card-title">Gemini AI 連携設定</h2>
-            <p class="card-sub">AQ.キー (Vertex AI) / AIzaキー (AI Studio) 両対応</p>
+            <p class="card-sub">AQ.キー / AIzaキー両対応（初期モデル: gemini-3.5-flash-lite）</p>
           </div>
         </div>
-
-        <div class="form-group">
-          <label class="form-label" for="api-key-input">APIキー</label>
-          <div class="input-row">
-            <input type="password" id="api-key-input" class="input" placeholder="AQ. または AIza から始まるキー" autocomplete="off" spellcheck="false">
-            <button class="btn btn-secondary btn-sm" type="button" onclick="toggleApiKeyVisibility()" id="btn-toggle-key">表示</button>
+        <div class="field">
+          <label for="apiKeyInput">APIキー</label>
+          <div style="display:flex; gap:8px;">
+            <input type="password" id="apiKeyInput" class="input" placeholder="AQ. または AIza から始まるキー" autocomplete="off" spellcheck="false">
+            <button class="btn btn-secondary btn-sm" type="button" id="btnToggleKey" onclick="toggleKeyVis()">表示</button>
           </div>
         </div>
-
-        <div class="form-group">
-          <label class="form-label" for="endpoint-mode-select">接続エンドポイント方式</label>
-          <select id="endpoint-mode-select" class="select">
-            <option value="auto">自動判定・推奨 (AQ.→Vertex優先 / AIza→AI Studio優先)</option>
-            <option value="vertex">Vertex AI (AQ.キー専用)</option>
-            <option value="aistudio">Google AI Studio (AIzaキー専用)</option>
+        <div class="field">
+          <label for="endpointSelect">接続エンドポイント</label>
+          <select id="endpointSelect" class="select">
+            <option value="aistudio">Google AI Studio 優先（推奨）</option>
+            <option value="auto">自動判定（AI Studio → Vertex AI）</option>
+            <option value="vertex">Vertex AI 専用</option>
           </select>
         </div>
-
-        <div class="form-group">
-          <label class="form-label" for="model-select">使用モデル</label>
-          <select id="model-select" class="select" onchange="onModelSelectChange()">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (推奨・標準)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (軽量・高速)</option>
+        <div class="field">
+          <label for="modelSelect">使用モデル（プリセット）</label>
+          <select id="modelSelect" class="select" onchange="onModelSelectChange()">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推奨）</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-            <option value="custom">カスタム入力...</option>
+            <option value="custom">手入力...</option>
           </select>
         </div>
-
-        <div class="form-group" id="custom-model-group" style="display:none;">
-          <label class="form-label" for="custom-model-input">カスタムモデル名</label>
-          <input type="text" id="custom-model-input" class="input" placeholder="例: gemini-2.5-pro">
+        <div class="field">
+          <label for="manualModelInput">モデル名（手入力で自由に変更可）</label>
+          <input type="text" id="manualModelInput" class="input" placeholder="gemini-3.5-flash-lite">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+          <button class="btn btn-secondary" onclick="saveApiSettings()">保存</button>
+          <button class="btn btn-primary" id="btnTestApi" onclick="testApiConnection()">接続テスト</button>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
-          <button class="btn btn-secondary" onclick="saveApiSettings()">設定を保存</button>
-          <button class="btn btn-primary" id="btn-test-api" onclick="testApiConnection()">接続テスト</button>
-        </div>
-
-        <!-- Settings側エラー詳細パネル -->
-        <div class="diag-box" id="settings-diag">
+        <div class="diag-box" id="settingsDiag">
           <div class="diag-head">
             <span class="diag-title">接続テスト エラー詳細</span>
-            <button class="btn btn-secondary btn-sm" onclick="copyLastDiagnostic()">エラー詳細をコピー</button>
+            <button class="btn btn-secondary btn-sm" onclick="copyLastDiag()">エラー詳細をコピー</button>
           </div>
-          <div class="diag-hint" id="settings-diag-hint"></div>
-          <pre class="diag-pre" id="settings-diag-pre"></pre>
+          <div class="diag-hint" id="settingsDiagHint"></div>
+          <pre class="diag-pre" id="settingsDiagPre"></pre>
         </div>
       </div>
 
-      <!-- UIテーマ設定 -->
+      <!-- データ管理 -->
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">UIテーマ</h2>
-        </div>
-        <div class="theme-grid">
-          <button class="theme-card" data-theme-btn="cyan" onclick="setTheme('cyan')">
-            <span class="theme-swatch" style="background:#22d3ee;"></span>Cyber Cyan
-          </button>
-          <button class="theme-card" data-theme-btn="gold" onclick="setTheme('gold')">
-            <span class="theme-swatch" style="background:#f59e0b;"></span>Obsidian Gold
-          </button>
-          <button class="theme-card" data-theme-btn="violet" onclick="setTheme('violet')">
-            <span class="theme-swatch" style="background:#a855f7;"></span>Midnight Violet
-          </button>
-          <button class="theme-card" data-theme-btn="crimson" onclick="setTheme('crimson')">
-            <span class="theme-swatch" style="background:#f43f5e;"></span>Crimson Pulse
-          </button>
-        </div>
-      </div>
-
-      <!-- DDA自動調整トグル -->
-      <div class="card">
-        <div class="card-header" style="margin-bottom:0;">
+        <div class="card-head">
           <div>
-            <h2 class="card-title">DDA 自動提案</h2>
-            <p class="card-sub">7日間の達成率に応じて推奨モードを自動切替</p>
-          </div>
-          <input type="checkbox" id="dda-auto-toggle" onchange="toggleDdaAuto()" style="width:22px; height:22px; accent-color:var(--accent);">
-        </div>
-      </div>
-
-      <!-- バックアップ & リストア -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">データ管理 (JSONバックアップ)</h2>
-            <p class="card-sub">端末変更やアイコン更新前の保護に利用してください</p>
+            <h2 class="card-title">データ管理（JSONバックアップ）</h2>
+            <p class="card-sub">記録のバックアップ・復元ができます</p>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <button class="btn btn-secondary btn-sm" onclick="exportJsonFile()">JSON保存</button>
           <button class="btn btn-secondary btn-sm" onclick="copyJsonBackup()">JSONコピー</button>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
           <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-            ファイル読込
+            ファイル復元
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
           </label>
-          <button class="btn btn-secondary btn-sm" onclick="openImportModal()">JSON貼付復元</button>
+          <button class="btn btn-secondary btn-sm" onclick="openModal('importModal')">JSON貼付復元</button>
         </div>
-        <button class="btn btn-danger btn-full btn-sm" onclick="openResetModal()">全データを初期化</button>
+        <button class="btn btn-danger btn-full btn-sm" onclick="openModal('resetModal')">全データを初期化</button>
       </div>
     </section>
   </main>
 
-  <!-- ボトムナビゲーション -->
+  <!-- 4タブ ボトムナビゲーション -->
   <nav class="bottom-nav" aria-label="メインナビゲーション">
-    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+    <button class="nav-item active" data-tab="today" onclick="switchTab('today')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       <span>今日</span>
     </button>
-    <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg>
-      <span>記録</span>
+    <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>履歴</span>
     </button>
-    <button class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+    <button class="nav-item" data-tab="analytics" onclick="switchTab('analytics')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg>
       <span>AI分析</span>
     </button>
-    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+    <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>設定</span>
     </button>
   </nav>
 
   <!-- モーダル: 習慣の追加・編集 -->
-  <div class="modal-backdrop" id="habit-modal">
+  <div class="modal-bg" id="habitModal">
     <div class="modal-sheet">
-      <div class="card-header">
-        <h2 class="card-title" id="habit-modal-title">習慣を追加</h2>
-        <button class="btn btn-secondary btn-sm" onclick="closeModal('habit-modal')">閉じる</button>
+      <div class="card-head">
+        <h2 class="card-title" id="habitModalTitle">習慣を追加</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('habitModal')">閉じる</button>
       </div>
-      <input type="hidden" id="habit-edit-id">
-      <div class="form-group">
-        <label class="form-label" for="habit-name-input">習慣名</label>
-        <input type="text" id="habit-name-input" class="input" placeholder="例: 朝のストレッチ10分">
+      <input type="hidden" id="editHabitId">
+      <div class="field">
+        <label for="habitTitleInput">習慣名</label>
+        <input type="text" id="habitTitleInput" class="input" placeholder="例: 運動・トレーニング">
       </div>
-      <div class="form-group">
-        <label class="form-label" for="habit-tag-select">タグ</label>
-        <select id="habit-tag-select" class="select">
+      <div class="field">
+        <label for="habitTagInput">タグ</label>
+        <select id="habitTagInput" class="select">
           <option value="運動">運動</option>
           <option value="学習">学習</option>
-          <option value="健康">健康</option>
+          <option value="生活">生活</option>
           <option value="仕事">仕事</option>
-          <option value="マインド">マインド</option>
+          <option value="メンタル">メンタル</option>
           <option value="その他">その他</option>
         </select>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="habit-lv-select">難易度 (ウェイト)</label>
-        <select id="habit-lv-select" class="select">
-          <option value="1">Lv.1 (軽め・リカバリー向き)</option>
-          <option value="2">Lv.2 (標準)</option>
-          <option value="3">Lv.3 (高負荷・挑戦)</option>
-        </select>
+      <div class="field">
+        <label for="habitLv1Input" id="modalLv1Lbl">Lv.1（ゆるめ / 50%）の行動内容</label>
+        <input type="text" id="habitLv1Input" class="input" placeholder="例: スクワット5回だけ">
       </div>
-      <div style="display:flex; gap:10px; margin-top:16px;">
-        <button class="btn btn-danger" id="habit-delete-btn" style="display:none;" onclick="deleteCurrentHabit()">削除</button>
-        <button class="btn btn-primary" style="flex:1;" onclick="saveHabitFromModal()">保存</button>
+      <div class="field">
+        <label for="habitLv2Input" id="modalLv2Lbl">Lv.2（標準 / 80%）の行動内容</label>
+        <input type="text" id="habitLv2Input" class="input" placeholder="例: 筋トレ15分">
       </div>
+      <div class="field">
+        <label for="habitLv3Input" id="modalLv3Lbl">Lv.3（本気 / 100%）の行動内容</label>
+        <input type="text" id="habitLv3Input" class="input" placeholder="例: 筋トレ30分＋ストレッチ">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-danger" id="btnDeleteHabit" style="display:none;" onclick="requestDeleteHabitFromModal()">削除</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="saveHabit()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル: 習慣削除確認 -->
+  <div class="modal-bg" id="deleteHabitModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title" style="color:var(--danger);">この習慣を削除しますか？</h2>
+      </div>
+      <p id="deleteHabitNameText" style="font-size:13px; color:var(--text-sub); margin:0 0 14px;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-secondary" onclick="closeModal('deleteHabitModal')">キャンセル</button>
+        <button class="btn btn-danger" onclick="confirmDeleteHabit()">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル: クイック着せ替え -->
+  <div class="modal-bg" id="themeModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title">🎨 着せ替えを選択</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('themeModal')">閉じる</button>
+      </div>
+      <div class="theme-grid" id="modalThemeGrid"></div>
     </div>
   </div>
 
   <!-- モーダル: JSON貼付復元 -->
-  <div class="modal-backdrop" id="import-modal">
+  <div class="modal-bg" id="importModal">
     <div class="modal-sheet">
-      <div class="card-header">
-        <h2 class="card-title">JSONバックアップ復元</h2>
-        <button class="btn btn-secondary btn-sm" onclick="closeModal('import-modal')">閉じる</button>
+      <div class="card-head">
+        <h2 class="card-title">JSON貼付で復元</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('importModal')">閉じる</button>
       </div>
-      <textarea class="textarea" id="import-json-text" placeholder="コピーしたJSONデータをここに貼り付けてください"></textarea>
-      <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="importJsonText()">復元を実行</button>
+      <textarea class="textarea" id="importJsonArea" placeholder="バックアップしたJSONを貼り付けてください"></textarea>
+      <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="importJsonText()">復元を実行</button>
     </div>
   </div>
 
   <!-- モーダル: 初期化確認 -->
-  <div class="modal-backdrop" id="reset-modal">
+  <div class="modal-bg" id="resetModal">
     <div class="modal-sheet">
-      <div class="card-header">
-        <h2 class="card-title" style="color:#f87171;">全データを初期化しますか？</h2>
+      <div class="card-head">
+        <h2 class="card-title" style="color:var(--danger);">全データを初期化しますか？</h2>
       </div>
-      <p style="font-size:13px; color:var(--text-secondary); line-height:1.6; margin:0 0 16px;">
-        すべての習慣・達成記録・振り返り・API設定が削除されます。この操作は元に戻せません。
+      <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px; line-height:1.6;">
+        すべての習慣・3段階レベル設定・達成履歴・振り返り・API設定がリセットされます。
       </p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <button class="btn btn-secondary" onclick="closeModal('reset-modal')">キャンセル</button>
-        <button class="btn btn-danger" onclick="confirmResetAll()">初期化する</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-secondary" onclick="closeModal('resetModal')">キャンセル</button>
+        <button class="btn btn-danger" onclick="confirmReset()">初期化する</button>
       </div>
     </div>
   </div>
 
   <script>
-    /* =========================================
-       データモデル & 永続化 (localStorage)
-       ========================================= */
-    const STORAGE_KEY = 'habit_system_365_v2';
-    let lastDiagnosticText = '';
-    let currentChartRange = 'daily';
+    /* =========================================================
+       着せ替えテーマ定義 & インラインSVGマスコット (5種類)
+       ========================================================= */
+    const THEMES = {
+      dark: {
+        id: 'dark',
+        name: 'ダーク（標準）',
+        desc: 'ネオンシアン',
+        bg: '#05070c',
+        previewBg: '#0d1424',
+        tagline: '今日も一歩ずつ積み上げよう',
+        svg: `<svg viewBox="0 0 48 48" width="32" height="32">
+          <defs><linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+          <circle cx="24" cy="24" r="17" fill="none" stroke="url(#gDark)" stroke-width="4.5"/>
+          <path d="M24 12 C28 18 31 22 28 28 C26 32 22 32 20 28 C17 23 20 18 24 12 Z" fill="url(#gDark)"/>
+        </svg>`
+      },
+      chiikawa: {
+        id: 'chiikawa',
+        name: 'ちいかわ',
+        desc: 'パステルピンク',
+        bg: '#FFF4F8',
+        previewBg: '#FFE3EE',
+        tagline: 'なんとかなれーッ！ ✨',
+        svg: `<svg viewBox="0 0 48 48" width="34" height="34">
+          <circle cx="15" cy="14" r="5.5" fill="#FFFFFF" stroke="#5A4049" stroke-width="2.2"/>
+          <circle cx="33" cy="14" r="5.5" fill="#FFFFFF" stroke="#5A4049" stroke-width="2.2"/>
+          <ellipse cx="24" cy="27" rx="15" ry="13.5" fill="#FFFFFF" stroke="#5A4049" stroke-width="2.2"/>
+          <circle cx="19" cy="24.5" r="2" fill="#4A333B"/>
+          <circle cx="29" cy="24.5" r="2" fill="#4A333B"/>
+          <circle cx="19.6" cy="23.9" r="0.6" fill="#FFFFFF"/>
+          <circle cx="29.6" cy="23.9" r="0.6" fill="#FFFFFF"/>
+          <ellipse cx="14.5" cy="28" rx="2.8" ry="1.8" fill="#FF9EC0" opacity="0.85"/>
+          <ellipse cx="33.5" cy="28" rx="2.8" ry="1.8" fill="#FF9EC0" opacity="0.85"/>
+          <path d="M21.5 28.5 Q24 30.8 26.5 28.5" fill="none" stroke="#4A333B" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M39 10 L40.2 12.6 L43 13.5 L40.2 14.4 L39 17 L37.8 14.4 L35 13.5 L37.8 12.6 Z" fill="#FF7AA8"/>
+        </svg>`
+      },
+      usagi: {
+        id: 'usagi',
+        name: 'ちいかわ（うさぎ）',
+        desc: 'クリームイエロー',
+        bg: '#FFFBE6',
+        previewBg: '#FFF1B8',
+        tagline: 'ヤハ！ ウラ！ プルャ！ ⭐',
+        svg: `<svg viewBox="0 0 48 48" width="34" height="34">
+          <ellipse cx="18" cy="12" rx="3.8" ry="9.5" transform="rotate(-8 18 12)" fill="#FFEFA8" stroke="#5C442B" stroke-width="2.1"/>
+          <ellipse cx="30" cy="12" rx="3.8" ry="9.5" transform="rotate(8 30 12)" fill="#FFEFA8" stroke="#5C442B" stroke-width="2.1"/>
+          <ellipse cx="18" cy="12.5" rx="1.7" ry="5.5" transform="rotate(-8 18 12.5)" fill="#FFB3C6"/>
+          <ellipse cx="30" cy="12.5" rx="1.7" ry="5.5" transform="rotate(8 30 12.5)" fill="#FFB3C6"/>
+          <ellipse cx="24" cy="30" rx="14" ry="12" fill="#FFEFA8" stroke="#5C442B" stroke-width="2.2"/>
+          <circle cx="19" cy="28" r="2" fill="#473524"/>
+          <circle cx="29" cy="28" r="2" fill="#473524"/>
+          <ellipse cx="14.5" cy="31" rx="2.7" ry="1.7" fill="#FF8C8C" opacity="0.8"/>
+          <ellipse cx="33.5" cy="31" rx="2.7" ry="1.7" fill="#FF8C8C" opacity="0.8"/>
+          <path d="M21 31.2 Q22.5 33 24 31.2 Q25.5 33 27 31.2" fill="none" stroke="#473524" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M40 16 L41 18.5 L43.5 19.2 L41 20 L40 22.5 L39 20 L36.5 19.2 L39 18.5 Z" fill="#FF7043"/>
+        </svg>`
+      },
+      purin: {
+        id: 'purin',
+        name: 'ポムポムプリン',
+        desc: 'カスタード＆キャラメル',
+        bg: '#FFF6CC',
+        previewBg: '#FFE899',
+        tagline: 'のんびりマイペースにいこう♪ 🍮',
+        svg: `<svg viewBox="0 0 48 48" width="34" height="34">
+          <ellipse cx="10.5" cy="27" rx="5" ry="9" transform="rotate(18 10.5 27)" fill="#FFE07D" stroke="#5A3316" stroke-width="2.1"/>
+          <ellipse cx="37.5" cy="27" rx="5" ry="9" transform="rotate(-18 37.5 27)" fill="#FFE07D" stroke="#5A3316" stroke-width="2.1"/>
+          <ellipse cx="24" cy="28.5" rx="14.5" ry="12" fill="#FFE07D" stroke="#5A3316" stroke-width="2.2"/>
+          <ellipse cx="24" cy="15.5" rx="10.5" ry="4.5" fill="#6B3E1E" stroke="#4A2810" stroke-width="1.8"/>
+          <line x1="24" y1="9.5" x2="24" y2="12" stroke="#4A2810" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="18.8" cy="27.5" r="1.9" fill="#4A2E19"/>
+          <circle cx="29.2" cy="27.5" r="1.9" fill="#4A2E19"/>
+          <path d="M21.5 30.2 Q22.8 31.8 24 30.2 Q25.2 31.8 26.5 30.2" fill="none" stroke="#4A2E19" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      },
+      midnight: {
+        id: 'midnight',
+        name: 'ディープ・バイオレット',
+        desc: 'ネオンパープル',
+        bg: '#090614',
+        previewBg: '#1a1536',
+        tagline: '静かに集中して限界を超える',
+        svg: `<svg viewBox="0 0 48 48" width="32" height="32">
+          <defs><linearGradient id="gMid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle cx="24" cy="24" r="17" fill="none" stroke="url(#gMid)" stroke-width="4.5"/>
+          <path d="M27 13 A11 11 0 1 0 35 28 A8.5 8.5 0 1 1 27 13 Z" fill="url(#gMid)"/>
+        </svg>`
+      }
+    };
+
+    const STORAGE_KEY = 'habit365_v4_state';
+    const DEFAULT_LEVEL_WEIGHTS = { 1: 50, 2: 80, 3: 100 };
 
     const DEFAULT_STATE = {
-      theme: 'cyan',
-      ddaMode: 'standard',
-      ddaAuto: true,
+      theme: 'dark',
+      levelWeights: { 1: 50, 2: 80, 3: 100 },
       api: {
         key: '',
-        endpointMode: 'auto', // 'auto' | 'vertex' | 'aistudio'
-        model: 'gemini-2.5-flash',
-        customModel: '',
+        endpoint: 'aistudio',
+        model: 'gemini-3.5-flash-lite',
         connected: false
       },
       habits: [
-        { id: 'h1', name: '朝の水分補給 & ストレッチ5分', tag: '健康', level: 1 },
-        { id: 'h2', name: '集中学習・読書 20分', tag: '学習', level: 2 },
-        { id: 'h3', name: '筋トレまたはウォーキング', tag: '運動', level: 2 },
-        { id: 'h4', name: '就寝前の振り返りログ', tag: 'マインド', level: 1 }
+        {
+          id: 'h_exercise',
+          title: '運動・トレーニング',
+          tag: '運動',
+          levels: {
+            1: 'スクワット5回だけやる',
+            2: '筋トレまたは有酸素運動15分',
+            3: '筋トレ30分＋ストレッチ完遂'
+          }
+        },
+        {
+          id: 'h_study',
+          title: '読書・学習',
+          tag: '学習',
+          levels: {
+            1: '本や教材を1ページだけ開く',
+            2: '15分集中して読み進める',
+            3: '30分学習して要点をメモにまとめる'
+          }
+        },
+        {
+          id: 'h_routine',
+          title: '生活リズム',
+          tag: '生活',
+          levels: {
+            1: '起きてコップ1杯の水を飲む',
+            2: '白湯とストレッチを5分行う',
+            3: '朝のルーティン30分を完遂する'
+          }
+        },
+        {
+          id: 'h_mind',
+          title: 'メンタル・振り返り',
+          tag: 'メンタル',
+          levels: {
+            1: '深呼吸を3回して気持ちをリセット',
+            2: '今日のよかったことを1行書く',
+            3: '1日の振り返りと明日の計画を整理'
+          }
+        }
       ],
-      logs: {},      // { 'YYYY-MM-DD': ['h1', 'h2'] }
-      journals: {}   // { 'YYYY-MM-DD': { mood: 4, note: '...' } }
+      activeLevels: {}, // { 'YYYY-MM-DD': { [habitId]: 1|2|3 } }
+      completions: {},  // { 'YYYY-MM-DD': { [habitId]: 1|2|3 } }
+      journals: {}      // { 'YYYY-MM-DD': { mood: 1..5, memo: '' } }
     };
 
     let state = loadState();
+    const todayStr = getDateStr(0);
+    let historySelectedDate = todayStr;
+    let historyMonthCursor = new Date();
+    historyMonthCursor.setDate(1);
+    let activeTagFilter = 'すべて';
+    let pendingDeleteHabitId = null;
+    let lastDiagText = '';
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('habit365_v3_state');
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
         const parsed = JSON.parse(raw);
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
           ...parsed,
+          levelWeights: { ...DEFAULT_LEVEL_WEIGHTS, ...(parsed.levelWeights || {}) },
           api: { ...DEFAULT_STATE.api, ...(parsed.api || {}) }
         };
       } catch (e) {
@@ -1394,15 +1866,15 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('保存に失敗しました（容量不足）');
+        showToast('保存に失敗しました');
       }
     }
 
-    /* =========================================
-       日付ユーティリティ
-       ========================================= */
-    function getDateStr(offsetDays = 0) {
-      const d = new Date();
+    /* =========================================================
+       日付・ユーティリティ
+       ========================================================= */
+    function getDateStr(offsetDays = 0, baseDateStr = null) {
+      const d = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
       d.setDate(d.getDate() + offsetDays);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1410,22 +1882,25 @@
       return `${y}-${m}-${day}`;
     }
 
-    function formatDisplayDate() {
-      const d = new Date();
-      const days = ['日', '月', '火', '水', '木', '金', '土'];
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${days[d.getDay()]})`;
+    function formatJaDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const dow = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${dow})`;
     }
 
-    /* =========================================
-       トースト通知 & クリップボードコピー
-       ========================================= */
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
     function copyTextSafe(text) {
@@ -1445,536 +1920,609 @@
       }
     }
 
-    /* =========================================
-       達成率・ストリーク・DDA計算
-       ========================================= */
-    function getDayCompletion(dateStr) {
-      if (!state.habits.length) return 0;
-      const doneIds = state.logs[dateStr] || [];
-      const validDone = doneIds.filter(id => state.habits.some(h => h.id === id));
-      return Math.round((validDone.length / state.habits.length) * 100);
+    /* =========================================================
+       レベル別達成率計算（加重平均）
+       ========================================================= */
+    function getLevelWeight(lv) {
+      const w = state.levelWeights && state.levelWeights[lv];
+      return typeof w === 'number' && !isNaN(w) ? w : (DEFAULT_LEVEL_WEIGHTS[lv] || 80);
     }
 
-    function getAverageRate(days) {
-      let sum = 0;
-      for (let i = 0; i < days; i++) {
-        sum += getDayCompletion(getDateStr(-i));
-      }
-      return Math.round(sum / days);
+    function getHabitLevelForDate(dateStr, habitId) {
+      return (state.activeLevels[dateStr] && state.activeLevels[dateStr][habitId]) || 2;
     }
 
-    function getStreaks() {
-      let current = 0;
-      let best = 0;
-      let activeDays = 0;
-
-      // 直近365日を集計
-      let run = 0;
-      for (let i = 364; i >= 0; i--) {
-        const rate = getDayCompletion(getDateStr(-i));
-        if (rate > 0) {
-          activeDays++;
-          run++;
-          if (run > best) best = run;
-        } else {
-          run = 0;
+    function getDayStats(dateStr) {
+      const total = state.habits.length;
+      const dayComp = state.completions[dateStr] || {};
+      let done = 0;
+      let weightSum = 0;
+      state.habits.forEach(h => {
+        const lv = dayComp[h.id];
+        if (lv) {
+          done++;
+          weightSum += getLevelWeight(lv);
         }
-      }
+      });
+      const rate = total > 0 ? Math.round(weightSum / total) : 0;
+      return { total, done, rate };
+    }
 
-      // 現在の連続日数（今日未達でも昨日まで続いていればカウント）
-      let offset = getDayCompletion(getDateStr(0)) > 0 ? 0 : 1;
-      while (offset < 365 && getDayCompletion(getDateStr(-offset)) > 0) {
+    function getAverageRate(daysCount) {
+      let sum = 0;
+      for (let i = 0; i < daysCount; i++) {
+        sum += getDayStats(getDateStr(-i)).rate;
+      }
+      return Math.round(sum / daysCount);
+    }
+
+    function getStreakAndTotals() {
+      let current = 0;
+      let activeDays = 0;
+      let totalDone = 0;
+      const lvCounts = { 1: 0, 2: 0, 3: 0 };
+
+      Object.keys(state.completions).forEach(ds => {
+        const comp = state.completions[ds] || {};
+        const vals = Object.values(comp);
+        if (vals.length > 0) activeDays++;
+        vals.forEach(lv => {
+          if (lvCounts[lv] !== undefined) lvCounts[lv]++;
+          totalDone++;
+        });
+      });
+
+      let offset = getDayStats(todayStr).done > 0 ? 0 : 1;
+      while (offset < 365 && getDayStats(getDateStr(-offset)).done > 0) {
         current++;
         offset++;
       }
-      return { current, best, activeDays };
+      return { current, activeDays, totalDone, lvCounts };
     }
 
-    function updateDdaAutoSuggestion() {
-      if (!state.ddaAuto) return;
-      const avg7 = getAverageRate(7);
-      if (avg7 < 45) state.ddaMode = 'recovery';
-      else if (avg7 >= 80) state.ddaMode = 'overcharge';
-      else state.ddaMode = 'standard';
+    /* =========================================================
+       着せ替え適用
+       ========================================================= */
+    function applyTheme(themeId, notify = false) {
+      const t = THEMES[themeId] || THEMES.dark;
+      state.theme = t.id;
+      document.documentElement.dataset.theme = t.id;
+      document.documentElement.style.backgroundColor = t.bg;
+      document.body.style.backgroundColor = t.bg;
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', t.bg);
+      document.getElementById('headerMascot').innerHTML = t.svg;
+      document.getElementById('headerTagline').textContent = t.tagline;
+      saveState();
+      renderThemePickers();
+      if (notify) showToast(`着せ替えを「${t.name}」に変更しました`);
     }
 
-    /* =========================================
-       UIレンダリング
-       ========================================= */
+    function renderThemePickers() {
+      const html = Object.values(THEMES).map(t => `
+        <button class="theme-card ${state.theme === t.id ? 'active' : ''}" onclick="selectTheme('${t.id}')">
+          <div class="theme-preview-icon" style="background:${t.previewBg};">${t.svg}</div>
+          <div class="theme-name">${t.name}</div>
+          <div class="theme-desc">${t.desc}</div>
+        </button>
+      `).join('');
+      document.getElementById('settingsThemeGrid').innerHTML = html;
+      document.getElementById('modalThemeGrid').innerHTML = html;
+    }
+
+    function selectTheme(themeId) {
+      applyTheme(themeId, true);
+      closeModal('themeModal');
+    }
+
+    /* =========================================================
+       習慣操作（レベル切替・完了トグル）
+       ========================================================= */
+    function setHabitLevelForDate(dateStr, habitId, lv) {
+      if (!state.activeLevels[dateStr]) state.activeLevels[dateStr] = {};
+      state.activeLevels[dateStr][habitId] = lv;
+      // すでに完了している場合は完了レベルも即時更新し、達成率を再計算
+      if (state.completions[dateStr] && state.completions[dateStr][habitId]) {
+        state.completions[dateStr][habitId] = lv;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function applyBulkLevel(dateStr, lv) {
+      if (!state.activeLevels[dateStr]) state.activeLevels[dateStr] = {};
+      state.habits.forEach(h => {
+        state.activeLevels[dateStr][h.id] = lv;
+        if (state.completions[dateStr] && state.completions[dateStr][h.id]) {
+          state.completions[dateStr][h.id] = lv;
+        }
+      });
+      saveState();
+      renderAll();
+      const names = { 1: 'Lv.1 ゆるめ', 2: 'Lv.2 標準', 3: 'Lv.3 本気' };
+      showToast(`全習慣を「${names[lv]} (${getLevelWeight(lv)}%)」に切替しました`);
+    }
+
+    function toggleHabitComplete(dateStr, habitId) {
+      if (!state.completions[dateStr]) state.completions[dateStr] = {};
+      if (state.completions[dateStr][habitId]) {
+        delete state.completions[dateStr][habitId];
+      } else {
+        state.completions[dateStr][habitId] = getHabitLevelForDate(dateStr, habitId);
+      }
+      saveState();
+      renderAll();
+    }
+
+    /* =========================================================
+       共通: 習慣カードHTML生成
+       ========================================================= */
+    function buildHabitCardsHtml(dateStr, habitsList, showEditDelete) {
+      if (!habitsList.length) {
+        return `<div style="text-align:center; padding:18px; font-size:13px; color:var(--text-sub);">習慣がありません。「＋ 追加」から作成してください。</div>`;
+      }
+      const dayComp = state.completions[dateStr] || {};
+      const w1 = getLevelWeight(1), w2 = getLevelWeight(2), w3 = getLevelWeight(3);
+
+      return habitsList.map(h => {
+        const activeLv = getHabitLevelForDate(dateStr, h.id);
+        const doneLv = dayComp[h.id];
+        const isDone = Boolean(doneLv);
+        const showLv = isDone ? doneLv : activeLv;
+        const actionText = (h.levels && h.levels[showLv]) || '（内容未設定）';
+        return `
+          <div class="habit-card ${isDone ? 'done' : ''}">
+            <div class="habit-top">
+              <button class="check-circle" onclick="toggleHabitComplete('${dateStr}', '${h.id}')" aria-label="完了切替">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <div class="habit-body">
+                <div class="habit-title-row">
+                  <span class="habit-title">${escapeHtml(h.title)}</span>
+                  <span class="tag-pill">${escapeHtml(h.tag)}</span>
+                  <span class="rate-pill">Lv.${showLv}・${getLevelWeight(showLv)}%</span>
+                </div>
+                <div class="habit-action-text">${escapeHtml(actionText)}</div>
+              </div>
+              ${showEditDelete ? `
+                <div class="habit-actions">
+                  <button class="icon-btn" onclick="openHabitModal('${h.id}')" aria-label="編集">✎</button>
+                  <button class="icon-btn del" onclick="openDeleteHabitModal('${h.id}')" aria-label="削除">✕</button>
+                </div>
+              ` : ''}
+            </div>
+            <div class="card-lv-row">
+              <button class="card-lv-btn ${showLv === 1 ? 'active' : ''}" data-lv="1" onclick="setHabitLevelForDate('${dateStr}', '${h.id}', 1)">Lv.1 ${w1}%</button>
+              <button class="card-lv-btn ${showLv === 2 ? 'active' : ''}" data-lv="2" onclick="setHabitLevelForDate('${dateStr}', '${h.id}', 2)">Lv.2 ${w2}%</button>
+              <button class="card-lv-btn ${showLv === 3 ? 'active' : ''}" data-lv="3" onclick="setHabitLevelForDate('${dateStr}', '${h.id}', 3)">Lv.3 ${w3}%</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+       画面描画 (Today / History / Analytics / Settings)
+       ========================================================= */
     function renderAll() {
-      document.documentElement.setAttribute('data-theme', state.theme || 'cyan');
-      document.getElementById('header-date').textContent = formatDisplayDate();
-      updateAiBadges();
       renderToday();
-      renderProgress();
-      renderLocalAnalytics();
+      renderHistory();
+      renderAnalytics();
       renderSettings();
     }
 
-    function updateAiBadges() {
-      const connected = Boolean(state.api.connected && state.api.key.trim());
-      const hp = document.getElementById('header-ai-pill');
-      const ht = document.getElementById('header-ai-text');
-      const ap = document.getElementById('analytics-ai-pill');
-      const at = document.getElementById('analytics-ai-text');
-
-      if (connected) {
-        hp.classList.add('connected');
-        ht.textContent = 'Gemini AI';
-        ap.classList.add('connected');
-        at.textContent = 'Gemini AI モード';
-      } else {
-        hp.classList.remove('connected');
-        ht.textContent = 'ローカル分析';
-        ap.classList.remove('connected');
-        at.textContent = 'ローカル分析モード';
-      }
-    }
-
     function renderToday() {
-      const today = getDateStr(0);
-      const doneIds = state.logs[today] || [];
-      const total = state.habits.length;
-      const doneCount = doneIds.filter(id => state.habits.some(h => h.id === id)).length;
-      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById('todayDateLabel').textContent = formatJaDate(todayStr);
 
-      // エナジーリング更新
-      const circumference = 2 * Math.PI * 82; // 515.22
-      const offset = circumference - (pct / 100) * circumference;
-      document.getElementById('ring-circle').style.strokeDashoffset = offset;
-      document.getElementById('ring-percent').innerHTML = `${pct}<span>%</span>`;
-      document.getElementById('ring-sub').textContent = `${doneCount} / ${total} 完了`;
+      const st = getDayStats(todayStr);
+      const totals = getStreakAndTotals();
+      const circ = 2 * Math.PI * 77; // 483.8
+      const clampedPct = Math.min(Math.max(st.rate, 0), 100);
+      document.getElementById('energyRingFill').style.strokeDashoffset = circ - (clampedPct / 100) * circ;
+      document.getElementById('ringPct').innerHTML = `${st.rate}<small>%</small>`;
+      document.getElementById('ringCount').textContent = `${st.done} / ${st.total} 完了`;
 
-      const streaks = getStreaks();
-      const avg7 = getAverageRate(7);
-      document.getElementById('stat-streak').textContent = `${streaks.current}日`;
-      document.getElementById('stat-milestone').textContent = `${streaks.activeDays} / 365`;
-      document.getElementById('stat-7d').textContent = `${avg7}%`;
+      document.getElementById('heroStreak').textContent = `${totals.current}日`;
+      document.getElementById('heroDoneRatio').textContent = `${st.done} / ${st.total}`;
+      document.getElementById('heroActive').textContent = `${totals.activeDays} / 365`;
 
-      // DDA表示
-      const ddaLabels = {
-        recovery: { name: 'リカバリー', desc: `直近7日 ${avg7}%：まずはLv.1の最小アクションだけで継続を繋ぎましょう` },
-        standard: { name: 'スタンダード', desc: `直近7日 ${avg7}%：安定したペースです。標準負荷で積み上げましょう` },
-        overcharge: { name: 'オーバーチャージ', desc: `直近7日 ${avg7}%：絶好調です！Lv.3の挑戦タスクを優先しましょう` }
-      };
-      const curDda = ddaLabels[state.ddaMode] || ddaLabels.standard;
-      document.getElementById('dda-badge').textContent = curDda.name;
-      document.getElementById('dda-desc').textContent = curDda.desc;
-      document.querySelectorAll('.dda-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.dda === state.ddaMode);
+      // 一括レベルボタンのラベルとアクティブ状態
+      document.getElementById('bulkLbl1').textContent = `達成率 ${getLevelWeight(1)}%`;
+      document.getElementById('bulkLbl2').textContent = `達成率 ${getLevelWeight(2)}%`;
+      document.getElementById('bulkLbl3').textContent = `達成率 ${getLevelWeight(3)}%`;
+
+      const lvSet = new Set(state.habits.map(h => getHabitLevelForDate(todayStr, h.id)));
+      const uniformLv = lvSet.size === 1 ? [...lvSet][0] : 0;
+      document.querySelectorAll('[data-bulk-lv]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.bulkLv) === uniformLv);
       });
 
-      // 習慣リスト
-      const listEl = document.getElementById('habit-list');
-      if (!state.habits.length) {
-        listEl.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-secondary); font-size:13px;">習慣がありません。「＋ 追加」から作成してください。</div>`;
-      } else {
-        listEl.innerHTML = state.habits.map(h => {
-          const isDone = doneIds.includes(h.id);
-          return `
-            <div class="habit-item ${isDone ? 'done' : ''}">
-              <button class="habit-check" onclick="toggleHabit('${h.id}')" aria-label="完了切替">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <div class="habit-info" onclick="toggleHabit('${h.id}')">
-                <div class="habit-name">${escapeHtml(h.name)}</div>
-                <div class="habit-meta">
-                  <span class="tag-badge">${escapeHtml(h.tag)}</span>
-                  <span class="lv-badge">Lv.${h.level}</span>
-                </div>
-              </div>
-              <button class="habit-edit-btn" onclick="openHabitModal('${h.id}')" aria-label="編集">⋯</button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // 今日の振り返り
-      const j = state.journals[today] || { mood: 0, note: '' };
-      document.querySelectorAll('.mood-btn').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.mood) === Number(j.mood));
-      });
-      document.getElementById('journal-input').value = j.note || '';
-    }
-
-    function renderProgress() {
-      const streaks = getStreaks();
-      const avg7 = getAverageRate(7);
-      document.getElementById('prog-streak').textContent = `${streaks.current}日`;
-      document.getElementById('prog-best').textContent = `${streaks.best}日`;
-      document.getElementById('prog-7avg').textContent = `${avg7}%`;
-      document.getElementById('prog-active').textContent = `${streaks.activeDays}日`;
-
-      // チャート描画
-      const chartEl = document.getElementById('progress-chart');
-      let bars = [];
-      if (currentChartRange === 'daily') {
-        for (let i = 6; i >= 0; i--) {
-          const ds = getDateStr(-i);
-          bars.push({ label: ds.slice(5).replace('-', '/'), val: getDayCompletion(ds) });
-        }
-      } else if (currentChartRange === 'weekly') {
-        for (let w = 5; w >= 0; w--) {
-          let sum = 0;
-          for (let d = 0; d < 7; d++) sum += getDayCompletion(getDateStr(-(w * 7 + d)));
-          bars.push({ label: w === 0 ? '今週' : `${w}週前`, val: Math.round(sum / 7) });
-        }
-      } else {
-        for (let m = 5; m >= 0; m--) {
-          let sum = 0;
-          for (let d = 0; d < 30; d++) sum += getDayCompletion(getDateStr(-(m * 30 + d)));
-          bars.push({ label: m === 0 ? '今月' : `${m}ヶ月前`, val: Math.round(sum / 30) });
-        }
-      }
-      chartEl.innerHTML = bars.map(b => `
-        <div class="bar-col">
-          <div style="font-size:10px; color:var(--text-secondary);">${b.val}%</div>
-          <div class="bar-track"><div class="bar-fill" style="height:${Math.max(b.val, 4)}%;"></div></div>
-          <div class="bar-lbl">${b.label}</div>
-        </div>
+      // タグフィルター
+      const tags = ['すべて', ...new Set(state.habits.map(h => h.tag))];
+      if (!tags.includes(activeTagFilter)) activeTagFilter = 'すべて';
+      document.getElementById('tagFilterRow').innerHTML = tags.map(tag => `
+        <button class="tag-chip ${activeTagFilter === tag ? 'active' : ''}" onclick="setTagFilter('${escapeHtml(tag)}')">${escapeHtml(tag)}</button>
       `).join('');
 
-      // 12週間ヒートマップ (84日)
-      const hmEl = document.getElementById('heatmap-grid');
-      let colsHtml = '';
-      for (let w = 11; w >= 0; w--) {
-        let cells = '';
-        for (let d = 6; d >= 0; d--) {
-          const offset = w * 7 + d;
-          const rate = getDayCompletion(getDateStr(-offset));
-          const lv = rate === 0 ? '' : rate < 40 ? 'lv1' : rate < 70 ? 'lv2' : rate < 100 ? 'lv3' : 'lv4';
-          cells += `<div class="hm-cell ${lv}" title="${getDateStr(-offset)}: ${rate}%"></div>`;
-        }
-        colsHtml += `<div class="hm-col">${cells}</div>`;
-      }
-      hmEl.innerHTML = colsHtml;
+      const filtered = activeTagFilter === 'すべて'
+        ? state.habits
+        : state.habits.filter(h => h.tag === activeTagFilter);
+      document.getElementById('todayHabitList').innerHTML = buildHabitCardsHtml(todayStr, filtered, true);
 
-      // タグ別パフォーマンス
-      const tagMap = {};
-      state.habits.forEach(h => {
-        if (!tagMap[h.tag]) tagMap[h.tag] = { done: 0, total: 0 };
-        for (let i = 0; i < 14; i++) {
-          const doneIds = state.logs[getDateStr(-i)] || [];
-          tagMap[h.tag].total++;
-          if (doneIds.includes(h.id)) tagMap[h.tag].done++;
-        }
+      // 今日のジャーナル
+      const j = state.journals[todayStr] || { mood: 0, memo: '' };
+      document.querySelectorAll('#todayMoodGrid .mood-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mood) === Number(j.mood));
       });
-      const tagEl = document.getElementById('tag-breakdown');
-      const tagKeys = Object.keys(tagMap);
-      if (!tagKeys.length) {
-        tagEl.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">データがありません</div>`;
-      } else {
-        tagEl.innerHTML = tagKeys.map(t => {
-          const pct = Math.round((tagMap[t].done / tagMap[t].total) * 100);
-          return `
-            <div class="tag-stat-row">
-              <div class="tag-stat-top"><span>${escapeHtml(t)}</span><span>${pct}%</span></div>
-              <div class="progress-rail"><div class="progress-fill" style="width:${pct}%;"></div></div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // 振り返り履歴
-      const jEl = document.getElementById('journal-history');
-      const dates = Object.keys(state.journals).sort().reverse().slice(0, 7);
-      const moodEmojis = ['', '😫', '😕', '😐', '🙂', '🔥'];
-      if (!dates.length) {
-        jEl.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">まだ振り返りログがありません</div>`;
-      } else {
-        jEl.innerHTML = dates.map(d => {
-          const item = state.journals[d];
-          return `
-            <div style="background:var(--bg-elevated); padding:10px 12px; border-radius:10px; border:1px solid var(--border-subtle);">
-              <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); margin-bottom:4px;">
-                <span>${d}</span>
-                <span>コンディション: ${moodEmojis[item.mood] || '-'}</span>
-              </div>
-              <div style="font-size:13px; color:var(--text-primary); white-space:pre-wrap;">${escapeHtml(item.note || '（メモなし）')}</div>
-            </div>
-          `;
-        }).join('');
-      }
+      document.getElementById('todayJournalMemo').value = j.memo || '';
     }
 
-    function renderLocalAnalytics() {
-      const avg7 = getAverageRate(7);
-      const streaks = getStreaks();
-      const todayPct = getDayCompletion(getDateStr(0));
-      let msg = '';
-      if (avg7 >= 80) {
-        msg = `直近7日間の平均達成率は <strong>${avg7}%</strong> と非常に優秀です。現在の連続記録は <strong>${streaks.current}日</strong>。習慣が自動化されつつあるため、Lv.3の高負荷タスクを1つ追加するか、質の向上にフォーカスするタイミングです。`;
-      } else if (avg7 >= 50) {
-        msg = `直近7日間の平均達成率は <strong>${avg7}%</strong> で堅実に継続できています（連続 ${streaks.current}日）。今日は現在 <strong>${todayPct}%</strong> 達成。まずは未完了のうちLv.1の軽いタスクから片付けると勢いがつきます。`;
-      } else {
-        msg = `直近7日間の平均達成率は <strong>${avg7}%</strong> と少し停滞気味です。DDAを「リカバリー」に切り替え、ハードルを極限まで下げて「1日1つだけ完了する」ことで連続記録を途切れさせない戦略が効果的です。`;
+    function renderHistory() {
+      document.getElementById('hist7Avg').textContent = `${getAverageRate(7)}%`;
+      document.getElementById('hist30Avg').textContent = `${getAverageRate(30)}%`;
+
+      const y = historyMonthCursor.getFullYear();
+      const m = historyMonthCursor.getMonth();
+      document.getElementById('histMonthTitle').textContent = `${y}年${m + 1}月`;
+
+      const firstDow = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      let calHtml = ['日', '月', '火', '水', '木', '金', '土'].map(d => `<div class="month-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDow; i++) calHtml += `<div class="month-cell empty"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const rate = getDayStats(ds).rate;
+        const cls = rate === 0 ? '' : rate < 50 ? 'lv1' : rate < 85 ? 'lv2' : 'lv3';
+        const isToday = ds === todayStr ? 'today' : '';
+        const isSel = ds === historySelectedDate ? 'selected' : '';
+        calHtml += `
+          <button class="month-cell ${cls} ${isToday} ${isSel}" onclick="selectHistoryDate('${ds}')">
+            <span>${day}</span>
+            ${rate > 0 ? `<small>${rate}%</small>` : ''}
+          </button>
+        `;
       }
-      document.getElementById('local-analytics').innerHTML = msg;
+      document.getElementById('historyCalendar').innerHTML = calHtml;
+
+      // 選択日の詳細
+      const selStats = getDayStats(historySelectedDate);
+      document.getElementById('histSelectedDateTitle').textContent = formatJaDate(historySelectedDate);
+      document.getElementById('histSelectedRateSub').textContent = `達成率: ${selStats.rate}%（${selStats.done} / ${selStats.total} 完了）`;
+      document.getElementById('historyHabitList').innerHTML = buildHabitCardsHtml(historySelectedDate, state.habits, false);
+
+      const hj = state.journals[historySelectedDate] || { mood: 0, memo: '' };
+      document.querySelectorAll('#histMoodGrid .mood-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mood) === Number(hj.mood));
+      });
+      document.getElementById('histJournalMemo').value = hj.memo || '';
+    }
+
+    function renderAnalytics() {
+      const totals = getStreakAndTotals();
+      const avg7 = getAverageRate(7);
+
+      // 今月の平均達成率（1日〜今日）
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), todayDay = now.getDate();
+      let monthRateSum = 0;
+      for (let d = 1; d <= todayDay; d++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        monthRateSum += getDayStats(ds).rate;
+      }
+      const monthAvg = Math.round(monthRateSum / todayDay);
+
+      document.getElementById('anStreak').textContent = `${totals.current}日`;
+      document.getElementById('an7Rate').textContent = `${avg7}%`;
+      document.getElementById('anMonthRate').textContent = `${monthAvg}%`;
+      document.getElementById('anTotalDone').textContent = `${totals.totalDone}回`;
+
+      // レベル別内訳
+      const lvTotal = totals.lvCounts[1] + totals.lvCounts[2] + totals.lvCounts[3];
+      document.getElementById('lvSeg1').style.width = lvTotal ? `${(totals.lvCounts[1] / lvTotal) * 100}%` : '0%';
+      document.getElementById('lvSeg2').style.width = lvTotal ? `${(totals.lvCounts[2] / lvTotal) * 100}%` : '0%';
+      document.getElementById('lvSeg3').style.width = lvTotal ? `${(totals.lvCounts[3] / lvTotal) * 100}%` : '0%';
+      document.getElementById('lvCount1').textContent = `Lv.1(${getLevelWeight(1)}%): ${totals.lvCounts[1]}回`;
+      document.getElementById('lvCount2').textContent = `Lv.2(${getLevelWeight(2)}%): ${totals.lvCounts[2]}回`;
+      document.getElementById('lvCount3').textContent = `Lv.3(${getLevelWeight(3)}%): ${totals.lvCounts[3]}回`;
+
+      // 直近7日棒グラフ
+      let bars7 = '';
+      for (let i = 6; i >= 0; i--) {
+        const ds = getDateStr(-i);
+        const rate = getDayStats(ds).rate;
+        const h = Math.min(Math.max(rate, 4), 100);
+        bars7 += `
+          <div class="bar-col">
+            <div style="font-size:10px; font-weight:700; color:var(--text-sub);">${rate}%</div>
+            <div class="bar-track"><div class="bar-fill" style="height:${h}%;"></div></div>
+            <div class="bar-lbl">${ds.slice(5).replace('-', '/')}</div>
+          </div>
+        `;
+      }
+      document.getElementById('chart7Days').innerHTML = bars7;
+
+      // 直近4週間の週別平均達成率
+      let bars4w = '';
+      for (let w = 3; w >= 0; w--) {
+        let sum = 0;
+        for (let d = 0; d < 7; d++) {
+          sum += getDayStats(getDateStr(-(w * 7 + d))).rate;
+        }
+        const avg = Math.round(sum / 7);
+        const h = Math.min(Math.max(avg, 4), 100);
+        const lbl = w === 0 ? '今週' : `${w}週前`;
+        bars4w += `
+          <div class="bar-col">
+            <div style="font-size:10px; font-weight:700; color:var(--text-sub);">${avg}%</div>
+            <div class="bar-track"><div class="bar-fill" style="height:${h}%;"></div></div>
+            <div class="bar-lbl">${lbl}</div>
+          </div>
+        `;
+      }
+      document.getElementById('chart4Weeks').innerHTML = bars4w;
+
+      // タグ別平均達成率（直近14日・レベル加重）
+      const tagStats = {};
+      state.habits.forEach(h => {
+        if (!tagStats[h.tag]) tagStats[h.tag] = { sum: 0, count: 0 };
+        for (let i = 0; i < 14; i++) {
+          const comp = state.completions[getDateStr(-i)] || {};
+          tagStats[h.tag].count++;
+          if (comp[h.id]) tagStats[h.tag].sum += getLevelWeight(comp[h.id]);
+        }
+      });
+      const tagKeys = Object.keys(tagStats);
+      document.getElementById('tagBreakdown').innerHTML = tagKeys.length
+        ? tagKeys.map(t => {
+            const avg = Math.round(tagStats[t].sum / tagStats[t].count);
+            const barW = Math.min(avg, 100);
+            return `
+              <div class="tag-bar-row">
+                <div class="tag-bar-top"><span>${escapeHtml(t)}</span><span>${avg}%</span></div>
+                <div class="rail"><div class="rail-fill" style="width:${barW}%;"></div></div>
+              </div>
+            `;
+          }).join('')
+        : `<div style="font-size:12px; color:var(--text-sub);">データがありません</div>`;
+
+      // AIモードバッジ
+      const badge = document.getElementById('aiModeBadge');
+      const isAiOn = Boolean(state.api.key && state.api.connected);
+      badge.classList.toggle('on', isAiOn);
+      badge.textContent = isAiOn ? 'Gemini AI モード' : 'ローカル分析モード';
     }
 
     function renderSettings() {
-      document.getElementById('api-key-input').value = state.api.key || '';
-      document.getElementById('endpoint-mode-select').value = state.api.endpointMode || 'auto';
-      const presetModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
-      if (presetModels.includes(state.api.model)) {
-        document.getElementById('model-select').value = state.api.model;
-        document.getElementById('custom-model-group').style.display = 'none';
-      } else {
-        document.getElementById('model-select').value = 'custom';
-        document.getElementById('custom-model-group').style.display = 'flex';
-        document.getElementById('custom-model-input').value = state.api.customModel || state.api.model || '';
-      }
-      document.getElementById('dda-auto-toggle').checked = Boolean(state.ddaAuto);
-      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.themeBtn === state.theme);
-      });
+      document.getElementById('weightLv1').value = getLevelWeight(1);
+      document.getElementById('weightLv2').value = getLevelWeight(2);
+      document.getElementById('weightLv3').value = getLevelWeight(3);
+
+      document.getElementById('apiKeyInput').value = state.api.key || '';
+      document.getElementById('endpointSelect').value = state.api.endpoint || 'aistudio';
+      const preset = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      const currentModel = state.api.model || 'gemini-3.5-flash-lite';
+      document.getElementById('modelSelect').value = preset.includes(currentModel) ? currentModel : 'custom';
+      document.getElementById('manualModelInput').value = currentModel;
     }
 
-    /* =========================================
-       インタラクション処理
-       ========================================= */
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById(`tab-${tabName}`).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tabName);
-      });
+    /* =========================================================
+       UI操作ハンドラ
+       ========================================================= */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function toggleHabit(id) {
-      const today = getDateStr(0);
-      if (!state.logs[today]) state.logs[today] = [];
-      const idx = state.logs[today].indexOf(id);
-      if (idx >= 0) state.logs[today].splice(idx, 1);
-      else state.logs[today].push(id);
-      updateDdaAutoSuggestion();
-      saveState();
-      renderAll();
-    }
-
-    function setDdaMode(mode) {
-      state.ddaMode = mode;
-      state.ddaAuto = false;
-      saveState();
-      renderAll();
-      showToast('難易度モードを切り替えました');
-    }
-
-    function toggleDdaAuto() {
-      state.ddaAuto = document.getElementById('dda-auto-toggle').checked;
-      updateDdaAutoSuggestion();
-      saveState();
-      renderAll();
-    }
-
-    function setMood(val) {
-      const today = getDateStr(0);
-      if (!state.journals[today]) state.journals[today] = { mood: val, note: '' };
-      state.journals[today].mood = val;
-      saveState();
+    function setTagFilter(tag) {
+      activeTagFilter = tag;
       renderToday();
     }
 
-    function saveJournal() {
-      const today = getDateStr(0);
-      const note = document.getElementById('journal-input').value.trim();
-      if (!state.journals[today]) state.journals[today] = { mood: 3, note: '' };
-      state.journals[today].note = note;
+    function shiftHistoryMonth(delta) {
+      historyMonthCursor.setMonth(historyMonthCursor.getMonth() + delta);
+      renderHistory();
+    }
+
+    function selectHistoryDate(ds) {
+      historySelectedDate = ds;
+      const d = new Date(ds + 'T00:00:00');
+      historyMonthCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderHistory();
+    }
+
+    function setMood(dateStr, m) {
+      if (!state.journals[dateStr]) state.journals[dateStr] = { mood: m, memo: '' };
+      state.journals[dateStr].mood = m;
       saveState();
-      renderProgress();
+      renderToday();
+      renderHistory();
+    }
+
+    function saveJournal(dateStr, textareaId) {
+      const memo = document.getElementById(textareaId).value.trim();
+      if (!state.journals[dateStr]) state.journals[dateStr] = { mood: 3, memo: '' };
+      state.journals[dateStr].memo = memo;
+      saveState();
+      renderToday();
+      renderHistory();
       showToast('振り返りを保存しました');
     }
 
-    function setChartRange(range) {
-      currentChartRange = range;
-      document.querySelectorAll('.segment-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.range === range);
-      });
-      renderProgress();
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function setTheme(themeName) {
-      state.theme = themeName;
-      saveState();
-      renderAll();
-      showToast('テーマを変更しました');
-    }
-
-    /* モーダル制御 */
     function openHabitModal(editId = null) {
-      const modal = document.getElementById('habit-modal');
-      const title = document.getElementById('habit-modal-title');
-      const delBtn = document.getElementById('habit-delete-btn');
+      document.getElementById('modalLv1Lbl').textContent = `Lv.1（ゆるめ / ${getLevelWeight(1)}%）の行動内容`;
+      document.getElementById('modalLv2Lbl').textContent = `Lv.2（標準 / ${getLevelWeight(2)}%）の行動内容`;
+      document.getElementById('modalLv3Lbl').textContent = `Lv.3（本気 / ${getLevelWeight(3)}%）の行動内容`;
+
+      const delBtn = document.getElementById('btnDeleteHabit');
       if (editId) {
         const h = state.habits.find(x => x.id === editId);
         if (!h) return;
-        title.textContent = '習慣を編集';
-        document.getElementById('habit-edit-id').value = h.id;
-        document.getElementById('habit-name-input').value = h.name;
-        document.getElementById('habit-tag-select').value = h.tag;
-        document.getElementById('habit-lv-select').value = String(h.level);
+        document.getElementById('habitModalTitle').textContent = '習慣を編集';
+        document.getElementById('editHabitId').value = h.id;
+        document.getElementById('habitTitleInput').value = h.title;
+        document.getElementById('habitTagInput').value = h.tag;
+        document.getElementById('habitLv1Input').value = h.levels[1] || '';
+        document.getElementById('habitLv2Input').value = h.levels[2] || '';
+        document.getElementById('habitLv3Input').value = h.levels[3] || '';
         delBtn.style.display = 'inline-flex';
       } else {
-        title.textContent = '習慣を追加';
-        document.getElementById('habit-edit-id').value = '';
-        document.getElementById('habit-name-input').value = '';
-        document.getElementById('habit-tag-select').value = '健康';
-        document.getElementById('habit-lv-select').value = '2';
+        document.getElementById('habitModalTitle').textContent = '習慣を追加';
+        document.getElementById('editHabitId').value = '';
+        document.getElementById('habitTitleInput').value = '';
+        document.getElementById('habitTagInput').value = '運動';
+        document.getElementById('habitLv1Input').value = '';
+        document.getElementById('habitLv2Input').value = '';
+        document.getElementById('habitLv3Input').value = '';
         delBtn.style.display = 'none';
       }
-      modal.classList.add('open');
+      openModal('habitModal');
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function saveHabit() {
+      const id = document.getElementById('editHabitId').value;
+      const title = document.getElementById('habitTitleInput').value.trim();
+      const tag = document.getElementById('habitTagInput').value;
+      const lv1 = document.getElementById('habitLv1Input').value.trim();
+      const lv2 = document.getElementById('habitLv2Input').value.trim();
+      const lv3 = document.getElementById('habitLv3Input').value.trim();
 
-    function saveHabitFromModal() {
-      const id = document.getElementById('habit-edit-id').value;
-      const name = document.getElementById('habit-name-input').value.trim();
-      const tag = document.getElementById('habit-tag-select').value;
-      const level = Number(document.getElementById('habit-lv-select').value) || 2;
-      if (!name) {
+      if (!title) {
         showToast('習慣名を入力してください');
         return;
       }
+      const levels = {
+        1: lv1 || `${title}（ゆるめ）`,
+        2: lv2 || `${title}（標準）`,
+        3: lv3 || `${title}（本気）`
+      };
+
       if (id) {
         const h = state.habits.find(x => x.id === id);
-        if (h) { h.name = name; h.tag = tag; h.level = level; }
+        if (h) { h.title = title; h.tag = tag; h.levels = levels; }
       } else {
-        state.habits.push({ id: 'h_' + Date.now(), name, tag, level });
+        state.habits.push({ id: 'h_' + Date.now(), title, tag, levels });
       }
       saveState();
-      closeModal('habit-modal');
+      closeModal('habitModal');
       renderAll();
       showToast('習慣を保存しました');
     }
 
-    function deleteCurrentHabit() {
-      const id = document.getElementById('habit-edit-id').value;
-      state.habits = state.habits.filter(h => h.id !== id);
+    function openDeleteHabitModal(habitId) {
+      const h = state.habits.find(x => x.id === habitId);
+      if (!h) return;
+      pendingDeleteHabitId = habitId;
+      document.getElementById('deleteHabitNameText').textContent = `「${h.title}」を削除します。よろしいですか？`;
+      openModal('deleteHabitModal');
+    }
+
+    function requestDeleteHabitFromModal() {
+      const id = document.getElementById('editHabitId').value;
+      closeModal('habitModal');
+      openDeleteHabitModal(id);
+    }
+
+    function confirmDeleteHabit() {
+      if (!pendingDeleteHabitId) return;
+      state.habits = state.habits.filter(h => h.id !== pendingDeleteHabitId);
+      pendingDeleteHabitId = null;
       saveState();
-      closeModal('habit-modal');
+      closeModal('deleteHabitModal');
       renderAll();
       showToast('習慣を削除しました');
     }
 
-    /* =========================================
-       Gemini API 通信エンジン (AQ. & AIza 両対応 + 詳細診断)
-       ========================================= */
-    function toggleApiKeyVisibility() {
-      const inp = document.getElementById('api-key-input');
-      const btn = document.getElementById('btn-toggle-key');
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        btn.textContent = '隠す';
-      } else {
-        inp.type = 'password';
-        btn.textContent = '表示';
-      }
+    function saveLevelWeights() {
+      const w1 = Math.max(1, Math.min(200, parseInt(document.getElementById('weightLv1').value, 10) || 50));
+      const w2 = Math.max(1, Math.min(200, parseInt(document.getElementById('weightLv2').value, 10) || 80));
+      const w3 = Math.max(1, Math.min(200, parseInt(document.getElementById('weightLv3').value, 10) || 100));
+      state.levelWeights = { 1: w1, 2: w2, 3: w3 };
+      saveState();
+      renderAll();
+      showToast(`達成率を ${w1}% / ${w2}% / ${w3}% に更新しました`);
+    }
+
+    function resetLevelWeights() {
+      state.levelWeights = { ...DEFAULT_LEVEL_WEIGHTS };
+      saveState();
+      renderAll();
+      showToast('達成率を初期値（50% / 80% / 100%）に戻しました');
+    }
+
+    /* =========================================================
+       Gemini API 連携（AQ. & AIza 両対応 + gemini-3.5-flash-lite）
+       ========================================================= */
+    function toggleKeyVis() {
+      const inp = document.getElementById('apiKeyInput');
+      const btn = document.getElementById('btnToggleKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '表示' : '隠す';
     }
 
     function onModelSelectChange() {
-      const val = document.getElementById('model-select').value;
-      document.getElementById('custom-model-group').style.display = val === 'custom' ? 'flex' : 'none';
-    }
-
-    function getActiveModel() {
-      const sel = document.getElementById('model-select').value;
-      if (sel === 'custom') {
-        return (document.getElementById('custom-model-input').value || '').trim() || 'gemini-2.5-flash';
-      }
-      return sel;
+      const val = document.getElementById('modelSelect').value;
+      if (val !== 'custom') document.getElementById('manualModelInput').value = val;
     }
 
     function saveApiSettings(silent = false) {
-      const rawKey = (document.getElementById('api-key-input').value || '').replace(/\s+/g, '').trim();
-      const endpointMode = document.getElementById('endpoint-mode-select').value;
-      const selModel = document.getElementById('model-select').value;
-      const customModel = (document.getElementById('custom-model-input').value || '').trim();
+      const key = (document.getElementById('apiKeyInput').value || '').replace(/\s+/g, '').trim();
+      const endpoint = document.getElementById('endpointSelect').value || 'aistudio';
+      const manualModel = (document.getElementById('manualModelInput').value || '').trim();
+      const selModel = document.getElementById('modelSelect').value;
+      const model = manualModel || (selModel !== 'custom' ? selModel : 'gemini-3.5-flash-lite');
 
-      state.api.key = rawKey;
-      state.api.endpointMode = endpointMode;
-      state.api.model = selModel === 'custom' ? (customModel || 'gemini-2.5-flash') : selModel;
-      state.api.customModel = customModel;
-      if (!rawKey) state.api.connected = false;
+      state.api.key = key;
+      state.api.endpoint = endpoint;
+      state.api.model = model;
+      if (!key) state.api.connected = false;
       saveState();
-      updateAiBadges();
+      renderAnalytics();
       if (!silent) showToast('API設定を保存しました');
     }
 
-    function detectKeyInfo(apiKey) {
-      const masked = apiKey.length > 10
-        ? `${apiKey.slice(0, 6)}...${apiKey.slice(-4)} (${apiKey.length}文字)`
-        : `${apiKey.slice(0, 3)}*** (${apiKey.length}文字)`;
-      if (apiKey.startsWith('AQ.')) return { type: 'AQ.キー (Vertex AI Express形式)', isAQ: true, masked };
-      if (apiKey.startsWith('AIza')) return { type: 'AIzaキー (Google AI Studio形式)', isAQ: false, masked };
-      return { type: 'その他 / 不明なプレフィックス', isAQ: false, masked };
-    }
+    function buildApiEndpoints(key, mode, model) {
+      const studioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const mask = u => u.replace(/key=[^&]+/, 'key=***MASKED***');
 
-    function buildEndpoints(apiKey, mode, model) {
-      const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const studioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const maskUrl = (u) => u.replace(/key=[^&]+/, 'key=***MASKED***');
-
-      if (mode === 'vertex') {
-        return [{ name: 'Vertex AI', url: vertexUrl, maskedUrl: maskUrl(vertexUrl) }];
-      }
-      if (mode === 'aistudio') {
-        return [{ name: 'Google AI Studio', url: studioUrl, maskedUrl: maskUrl(studioUrl) }];
-      }
-      // auto: キーの先頭に応じて優先順を決定し、失敗時はもう一方もフォールバック試行
-      if (apiKey.startsWith('AQ.')) {
+      if (mode === 'vertex') return [{ name: 'Vertex AI', url: vertexUrl, maskedUrl: mask(vertexUrl) }];
+      if (mode === 'auto') {
         return [
-          { name: 'Vertex AI (優先)', url: vertexUrl, maskedUrl: maskUrl(vertexUrl) },
-          { name: 'Google AI Studio (フォールバック)', url: studioUrl, maskedUrl: maskUrl(studioUrl) }
+          { name: 'Google AI Studio (優先)', url: studioUrl, maskedUrl: mask(studioUrl) },
+          { name: 'Vertex AI (フォールバック)', url: vertexUrl, maskedUrl: mask(vertexUrl) }
         ];
       }
-      return [
-        { name: 'Google AI Studio (優先)', url: studioUrl, maskedUrl: maskUrl(studioUrl) },
-        { name: 'Vertex AI (フォールバック)', url: vertexUrl, maskedUrl: maskUrl(vertexUrl) }
-      ];
+      return [{ name: 'Google AI Studio', url: studioUrl, maskedUrl: mask(studioUrl) }];
     }
 
-    function getJapaneseHint(status, rawBody) {
-      const bodyStr = String(rawBody || '');
-      if (status === 'NETWORK/CORS') {
-        return '通信エラーまたはCORS制限が発生しました。インターネット接続を確認するか、接続エンドポイント方式を切り替えて再試行してください。';
-      }
-      if (status === 400) {
-        if (bodyStr.includes('API_KEY_INVALID') || bodyStr.includes('API key not valid')) {
-          return 'HTTP 400: APIキーが無効と判定されました。コピー時の欠け・余分な文字がないか、またはエンドポイント方式（Vertex AI / AI Studio）が合っているか確認してください。';
-        }
-        return 'HTTP 400: リクエスト形式またはモデル指定に問題があります。モデルを「gemini-2.5-flash」に変更して再試行してください。';
-      }
-      if (status === 401) {
-        return 'HTTP 401: 認証エラーです。このAPIキーでは指定されたエンドポイントにアクセスできません。Google AI Studioで発行したキーか再確認してください。';
-      }
-      if (status === 403) {
-        return 'HTTP 403: 権限不足またはAPIが無効です。対象プロジェクトでGenerative Language API / Vertex AI APIが有効になっているか、キーの制限設定を確認してください。';
-      }
-      if (status === 404) {
-        return 'HTTP 404: 指定されたモデル名が見つかりません。設定の「使用モデル」を gemini-2.5-flash または gemini-2.0-flash に変更して試してください。';
-      }
-      if (status === 429) {
-        return 'HTTP 429: 無料枠の回数制限（レート制限）に達しました。1分ほど待ってから再実行してください。';
-      }
-      return `HTTP ${status}: サーバーからエラーが返されました。下の詳細ログをコピーして確認してください。`;
+    function getErrorHint(status) {
+      if (status === 'NETWORK') return '通信エラーです。インターネット接続を確認してください。';
+      if (status === 400) return 'HTTP 400: APIキーの形式またはリクエスト内容に問題があります。コピー漏れや空白がないか確認してください。';
+      if (status === 401 || status === 403) return 'HTTP ' + status + ': 認証または権限エラーです。エンドポイントを「Google AI Studio 優先」にして再試行してください。';
+      if (status === 404) return 'HTTP 404: 指定されたモデル名が見つかりません。使用モデルを「gemini-3.5-flash-lite」にしてお試しください。';
+      if (status === 429) return 'HTTP 429: 利用回数制限に達しました。1分ほど待ってから再試行してください。';
+      return `HTTP ${status}: エラーが発生しました。下の詳細ログを確認してください。`;
     }
 
-    async function callGeminiApi(promptText) {
-      const apiKey = (state.api.key || '').replace(/\s+/g, '').trim();
-      if (!apiKey) {
+    async function callGemini(promptText) {
+      const key = (state.api.key || '').replace(/\s+/g, '').trim();
+      if (!key) {
         throw {
-          hint: 'APIキーが入力されていません。「設定」タブでAPIキーを入力して保存してください。',
+          hint: 'APIキーが未入力です。「設定」タブでAPIキーを入力して保存してください。',
           log: 'エラー: APIキーが空です。'
         };
       }
-
-      const model = state.api.model || 'gemini-2.5-flash';
-      const keyInfo = detectKeyInfo(apiKey);
-      const endpoints = buildEndpoints(apiKey, state.api.endpointMode || 'auto', model);
+      const model = state.api.model || 'gemini-3.5-flash-lite';
+      const mode = state.api.endpoint || 'aistudio';
+      const keyType = key.startsWith('AQ.') ? 'AQ.キー' : key.startsWith('AIza') ? 'AIzaキー' : 'その他';
+      const maskedKey = key.length > 10 ? `${key.slice(0, 6)}...${key.slice(-4)} (${key.length}文字)` : `*** (${key.length}文字)`;
+      const endpoints = buildApiEndpoints(key, mode, model);
       const attempts = [];
 
       for (const ep of endpoints) {
@@ -1986,101 +2534,82 @@
               contents: [{ role: 'user', parts: [{ text: promptText }] }]
             })
           });
-
-          const rawText = await res.text();
-          let parsed = null;
-          try { parsed = JSON.parse(rawText); } catch (_) {}
+          const raw = await res.text();
+          let json = null;
+          try { json = JSON.parse(raw); } catch (_) {}
 
           if (res.ok) {
-            const reply = parsed?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
-            return { text: reply, usedEndpoint: ep.name, model };
+            const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+            return { text, endpointName: ep.name, model };
           }
-
           attempts.push({
-            endpointName: ep.name,
+            name: ep.name,
             url: ep.maskedUrl,
-            model,
             status: res.status,
-            errorMessage: parsed?.error?.message || rawText.slice(0, 400),
-            rawJson: rawText.slice(0, 800)
+            message: json?.error?.message || raw.slice(0, 350),
+            raw: raw.slice(0, 700)
           });
-
-          // 400/401/403/404 以外はリトライ不要
-          if (![400, 401, 403, 404].includes(res.status)) break;
         } catch (err) {
           attempts.push({
-            endpointName: ep.name,
+            name: ep.name,
             url: ep.maskedUrl,
-            model,
-            status: 'NETWORK/CORS',
-            errorMessage: err?.message || String(err),
-            rawJson: String(err)
+            status: 'NETWORK',
+            message: err?.message || String(err),
+            raw: String(err)
           });
         }
       }
 
-      const last = attempts[attempts.length - 1] || { status: 'UNKNOWN', rawJson: '' };
-      const logLines = [
+      const last = attempts[attempts.length - 1] || { status: 'UNKNOWN' };
+      const lines = [
         `[日時] ${new Date().toLocaleString('ja-JP')}`,
-        `[キー判定] ${keyInfo.type}`,
-        `[キー確認] ${keyInfo.masked}`,
-        `[エンドポイント設定] ${state.api.endpointMode}`,
-        `[指定モデル] ${model}`,
+        `[キー判定] ${keyType} / ${maskedKey}`,
+        `[エンドポイント設定] ${mode}`,
+        `[使用モデル] ${model}`,
         `--- 試行履歴 (${attempts.length}件) ---`
       ];
       attempts.forEach((a, i) => {
-        logLines.push(
-          `#${i + 1} ${a.endpointName}`,
-          `  URL: ${a.url}`,
-          `  HTTP Status: ${a.status}`,
-          `  Message: ${a.errorMessage}`,
-          `  Raw: ${a.rawJson}`
-        );
+        lines.push(`#${i + 1} ${a.name}`, `  URL: ${a.url}`, `  HTTP Status: ${a.status}`, `  Message: ${a.message}`, `  Raw: ${a.raw}`);
       });
 
-      throw {
-        hint: getJapaneseHint(last.status, last.rawJson),
-        log: logLines.join('\n')
-      };
+      throw { hint: getErrorHint(last.status), log: lines.join('\n') };
     }
 
-    function showDiagnostic(target, errObj) {
-      lastDiagnosticText = `${errObj.hint}\n\n${errObj.log}`;
-      const box = document.getElementById(`${target}-diag`);
-      document.getElementById(`${target}-diag-hint`).textContent = errObj.hint;
-      document.getElementById(`${target}-diag-pre`).textContent = errObj.log;
-      box.classList.add('visible');
+    function showDiag(prefix, err) {
+      lastDiagText = `${err.hint}\n\n${err.log}`;
+      document.getElementById(`${prefix}DiagHint`).textContent = err.hint;
+      document.getElementById(`${prefix}DiagPre`).textContent = err.log;
+      document.getElementById(`${prefix}Diag`).classList.add('show');
     }
 
-    function hideDiagnostics() {
-      document.getElementById('settings-diag').classList.remove('visible');
-      document.getElementById('analytics-diag').classList.remove('visible');
+    function hideDiags() {
+      document.getElementById('settingsDiag').classList.remove('show');
+      document.getElementById('analyticsDiag').classList.remove('show');
     }
 
-    function copyLastDiagnostic() {
-      if (!lastDiagnosticText) return;
-      const ok = copyTextSafe(lastDiagnosticText);
-      showToast(ok ? 'エラー詳細をコピーしました' : 'コピーに失敗しました');
+    function copyLastDiag() {
+      if (!lastDiagText) return;
+      showToast(copyTextSafe(lastDiagText) ? 'エラー詳細をコピーしました' : 'コピーに失敗しました');
     }
 
     async function testApiConnection() {
       saveApiSettings(true);
-      hideDiagnostics();
-      const btn = document.getElementById('btn-test-api');
+      hideDiags();
+      const btn = document.getElementById('btnTestApi');
       btn.disabled = true;
-      btn.textContent = '接続テスト中...';
+      btn.textContent = 'テスト中...';
       try {
-        const res = await callGeminiApi('接続確認です。「OK」とだけ短く返答してください。');
+        const res = await callGemini('接続テストです。「OK」とだけ短く返してください。');
         state.api.connected = true;
         saveState();
-        updateAiBadges();
-        showToast(`接続成功 (${res.usedEndpoint})`);
+        renderAnalytics();
+        showToast(`接続成功 (${res.model})`);
       } catch (err) {
         state.api.connected = false;
         saveState();
-        updateAiBadges();
-        showDiagnostic('settings', err);
-        showToast('接続に失敗しました（詳細を確認）');
+        renderAnalytics();
+        showDiag('settings', err);
+        showToast('接続失敗（詳細を確認してください）');
       } finally {
         btn.disabled = false;
         btn.textContent = '接続テスト';
@@ -2088,64 +2617,77 @@
     }
 
     async function runAiCoaching() {
-      hideDiagnostics();
-      const btn = document.getElementById('btn-run-ai');
-      const wrap = document.getElementById('ai-result-wrap');
-      const out = document.getElementById('ai-result-text');
+      hideDiags();
+      const btn = document.getElementById('btnRunAi');
+      const out = document.getElementById('aiOutput');
+
+      if (!state.api.key.trim()) {
+        const t = getStreakAndTotals();
+        const avg7 = getAverageRate(7);
+        out.style.display = 'block';
+        out.textContent = `【ローカル分析】\n現在の連続記録は ${t.current}日、直近7日間の平均達成率は ${avg7}% です。\nレベル別内訳は Lv.1(${getLevelWeight(1)}%): ${t.lvCounts[1]}回 / Lv.2(${getLevelWeight(2)}%): ${t.lvCounts[2]}回 / Lv.3(${getLevelWeight(3)}%): ${t.lvCounts[3]}回。\n\n忙しい日は Lv.1（${getLevelWeight(1)}%）に切り替えてでもゼロの日を作らないことで、連続記録と平均達成率を安定させられます。\n（※「設定」タブでGemini APIキーを登録すると、より詳しいAIコーチングが利用できます）`;
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = 'AIが分析中...';
-
-      const streaks = getStreaks();
+      const totals = getStreakAndTotals();
       const avg7 = getAverageRate(7);
-      const todayPct = getDayCompletion(getDateStr(0));
+      const avg30 = getAverageRate(30);
+      const recentDays = [];
+      for (let i = 6; i >= 0; i--) {
+        const ds = getDateStr(-i);
+        const s = getDayStats(ds);
+        recentDays.push(`${ds}: 達成率${s.rate}% (${s.done}/${s.total})`);
+      }
       const recentJournals = Object.keys(state.journals).sort().reverse().slice(0, 5)
-        .map(d => `${d}: 調子${state.journals[d].mood}/5 「${state.journals[d].note || 'メモなし'}」`).join('\n');
+        .map(d => `${d}: 気分${state.journals[d].mood}/5 「${state.journals[d].memo || 'メモなし'}」`).join('\n');
 
-      const prompt = `あなたはプロの習慣化・パフォーマンスコーチです。以下のユーザーの継続データを分析し、日本語で簡潔かつ実践的なアドバイスをしてください。
+      const prompt = `あなたはプロの習慣化コーチです。以下のユーザーの3段階レベル加重達成率データを分析し、日本語で簡潔かつ具体的なコーチングを行ってください。
 
-【ユーザーデータ】
-- 今日の達成率: ${todayPct}%
-- 直近7日間の平均達成率: ${avg7}%
-- 現在の連続継続日数: ${streaks.current}日 (最長: ${streaks.best}日 / 累計活動: ${streaks.activeDays}日)
-- 現在のDDA難易度モード: ${state.ddaMode}
-- 登録中の習慣: ${state.habits.map(h => `${h.name}(${h.tag}/Lv.${h.level})`).join('、')}
+【継続データ】
+- 現在の連続日数: ${totals.current}日 / 累計活動日数: ${totals.activeDays}日 / 累計完了数: ${totals.totalDone}回
+- 直近7日間の平均達成率: ${avg7}% / 直近30日間の平均達成率: ${avg30}%
+- レベル別達成率設定: Lv.1=${getLevelWeight(1)}%, Lv.2=${getLevelWeight(2)}%, Lv.3=${getLevelWeight(3)}%
+- レベル別達成回数: Lv.1=${totals.lvCounts[1]}回, Lv.2=${totals.lvCounts[2]}回, Lv.3=${totals.lvCounts[3]}回
+- 直近7日の推移:
+${recentDays.join('\n')}
+- 登録中の習慣:
+${state.habits.map(h => `  ・${h.title}(${h.tag}): Lv1=${h.levels[1]} / Lv2=${h.levels[2]} / Lv3=${h.levels[3]}`).join('\n')}
 - 最近の振り返り:
 ${recentJournals || 'なし'}
 
-【出力フォーマット】
-1. 現状の強み（1〜2行）
-2. 停滞ボトルネックの分析（2行以内）
-3. 明日の最小アクション（具体的に1つ）
-4. 難易度調整(DDA)の提案（リカバリー/スタンダード/オーバーチャージのいずれかと理由）`;
+【出力形式】
+1. 良い傾向・強み（2行以内）
+2. Lv.1〜Lv.3の使い分けと達成率アップのコツ（2行以内）
+3. 明日のおすすめアクション（具体的に1つ）`;
 
       try {
-        const res = await callGeminiApi(prompt);
+        const res = await callGemini(prompt);
         state.api.connected = true;
         saveState();
-        updateAiBadges();
-        wrap.style.display = 'block';
+        renderAnalytics();
+        out.style.display = 'block';
         out.textContent = res.text || '応答が空でした。';
-        showToast('AI診断が完了しました');
+        showToast('AIコーチング診断が完了しました');
       } catch (err) {
-        showDiagnostic('analytics', err);
-        showToast('AI診断に失敗しました（詳細を確認）');
+        showDiag('analytics', err);
+        showToast('AI診断に失敗しました');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'AIパフォーマンス診断を実行';
+        btn.textContent = '✨ AIコーチング診断を実行';
       }
     }
 
-    /* =========================================
-       バックアップ・復元・初期化
-       ========================================= */
+    /* =========================================================
+       JSONバックアップ・復元・初期化
+       ========================================================= */
     function exportJsonFile() {
-      const dataStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `habit-365-backup-${getDateStr(0)}.json`;
+      a.download = `habit-365-backup-${todayStr}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2154,39 +2696,35 @@ ${recentJournals || 'なし'}
     }
 
     function copyJsonBackup() {
-      const ok = copyTextSafe(JSON.stringify(state));
-      showToast(ok ? 'JSONをコピーしました' : 'コピーに失敗しました');
+      showToast(copyTextSafe(JSON.stringify(state)) ? 'JSONをコピーしました' : 'コピーに失敗しました');
     }
 
-    function importJsonFile(event) {
-      const file = event.target.files[0];
+    function importJsonFile(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => applyImportedJson(e.target.result);
+      reader.onload = ev => applyJsonRestore(ev.target.result);
       reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function openImportModal() {
-      document.getElementById('import-json-text').value = '';
-      document.getElementById('import-modal').classList.add('open');
+      e.target.value = '';
     }
 
     function importJsonText() {
-      const raw = document.getElementById('import-json-text').value.trim();
-      if (applyImportedJson(raw)) closeModal('import-modal');
+      const raw = document.getElementById('importJsonArea').value.trim();
+      if (applyJsonRestore(raw)) closeModal('importModal');
     }
 
-    function applyImportedJson(raw) {
+    function applyJsonRestore(raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.habits)) throw new Error('形式不正');
+        if (!parsed || !Array.isArray(parsed.habits)) throw new Error('invalid');
         state = {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
           ...parsed,
+          levelWeights: { ...DEFAULT_LEVEL_WEIGHTS, ...(parsed.levelWeights || {}) },
           api: { ...DEFAULT_STATE.api, ...(parsed.api || {}) }
         };
         saveState();
+        applyTheme(state.theme, false);
         renderAll();
         showToast('データを復元しました');
         return true;
@@ -2196,36 +2734,28 @@ ${recentJournals || 'なし'}
       }
     }
 
-    function openResetModal() {
-      document.getElementById('reset-modal').classList.add('open');
-    }
-
-    function confirmResetAll() {
+    function confirmReset() {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('habit365_v3_state');
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
       saveState();
-      closeModal('reset-modal');
-      hideDiagnostics();
+      closeModal('resetModal');
+      hideDiags();
+      applyTheme(state.theme, false);
       renderAll();
       showToast('全データを初期化しました');
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    /* =========================================
-       初期化 & スプラッシュフェードアウト
-       ========================================= */
+    /* =========================================================
+       起動処理 & スプラッシュ解除
+       ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
-      updateDdaAutoSuggestion();
+      applyTheme(state.theme, false);
       renderAll();
       requestAnimationFrame(() => {
         setTimeout(() => {
-          const splash = document.getElementById('splash-screen');
-          if (splash) splash.classList.add('hidden');
+          const sp = document.getElementById('appSplash');
+          if (sp) sp.classList.add('fade-out');
         }, 260);
       });
     });
