@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="365日継続">
+    <title>365日 継続システム</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter, Noto Sans JP, M PLUS Rounded 1c (かわいいテーマ用) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           テーマ別 CSS変数定義 (5テーマ)
+        ========================================================= */
+        :root, [data-theme="neon-cyan"] {
+            --font-main: 'Inter', 'Noto Sans JP', -apple-system, sans-serif;
+            --bg-body: radial-gradient(circle at 50% 0%, #102447 0%, #060b18 55%, #02040a 100%);
+            --bg-shell: linear-gradient(180deg, rgba(11, 19, 43, 0.96) 0%, rgba(7, 13, 31, 0.96) 55%, #03060f 100%);
+            --bg-aurora: rgba(34, 211, 238, 0.16);
+            --bg-card: rgba(255, 255, 255, 0.045);
+            --bg-card-strong: rgba(15, 23, 42, 0.92);
+            --bg-subtle: rgba(0, 0, 0, 0.34);
+            --bg-nav: rgba(12, 19, 36, 0.84);
+            --border-card: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-muted: #64748b;
+            --accent-1: #22d3ee;
+            --accent-2: #34d399;
+            --accent-3: #10b981;
+            --accent-soft: rgba(34, 211, 238, 0.14);
+            --accent-border: rgba(34, 211, 238, 0.38);
+            --accent-text: #67e8f9;
+            --btn-primary-text: #020617;
+            --ring-track: rgba(255, 255, 255, 0.08);
+            --ring-glow: drop-shadow(0 0 10px rgba(52, 211, 153, 0.55)) drop-shadow(0 0 22px rgba(34, 211, 238, 0.35));
+            --card-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+            --radius-card: 24px;
+            --is-light: 0;
+        }
+
+        [data-theme="deep-purple"] {
+            --font-main: 'Inter', 'Noto Sans JP', -apple-system, sans-serif;
+            --bg-body: radial-gradient(circle at 50% 0%, #2b124c 0%, #10071f 55%, #06020d 100%);
+            --bg-shell: linear-gradient(180deg, rgba(26, 12, 48, 0.96) 0%, rgba(14, 7, 28, 0.96) 55%, #080312 100%);
+            --bg-aurora: rgba(192, 132, 252, 0.2);
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-card-strong: rgba(24, 13, 44, 0.94);
+            --bg-subtle: rgba(0, 0, 0, 0.36);
+            --bg-nav: rgba(22, 11, 41, 0.86);
+            --border-card: rgba(216, 180, 254, 0.12);
+            --border-strong: rgba(216, 180, 254, 0.22);
+            --text-main: #faf5ff;
+            --text-sub: #c4b5fd;
+            --text-muted: #7c6f9f;
+            --accent-1: #c084fc;
+            --accent-2: #f472b6;
+            --accent-3: #a855f7;
+            --accent-soft: rgba(192, 132, 252, 0.16);
+            --accent-border: rgba(244, 114, 182, 0.42);
+            --accent-text: #f0abfc;
+            --btn-primary-text: #1e0836;
+            --ring-track: rgba(255, 255, 255, 0.08);
+            --ring-glow: drop-shadow(0 0 10px rgba(244, 114, 182, 0.55)) drop-shadow(0 0 22px rgba(192, 132, 252, 0.4));
+            --card-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+            --radius-card: 24px;
+        }
+
+        [data-theme="sunset-orange"] {
+            --font-main: 'Inter', 'Noto Sans JP', -apple-system, sans-serif;
+            --bg-body: radial-gradient(circle at 50% 0%, #3b1c0e 0%, #170d09 55%, #0a0604 100%);
+            --bg-shell: linear-gradient(180deg, rgba(33, 20, 15, 0.97) 0%, rgba(20, 13, 10, 0.97) 55%, #0d0806 100%);
+            --bg-aurora: rgba(251, 146, 60, 0.18);
+            --bg-card: rgba(255, 255, 255, 0.045);
+            --bg-card-strong: rgba(34, 21, 16, 0.94);
+            --bg-subtle: rgba(0, 0, 0, 0.36);
+            --bg-nav: rgba(28, 17, 13, 0.88);
+            --border-card: rgba(253, 186, 116, 0.12);
+            --border-strong: rgba(253, 186, 116, 0.24);
+            --text-main: #fff7ed;
+            --text-sub: #d6b8a6;
+            --text-muted: #8c7263;
+            --accent-1: #fb923c;
+            --accent-2: #fbbf24;
+            --accent-3: #f97316;
+            --accent-soft: rgba(251, 146, 60, 0.16);
+            --accent-border: rgba(251, 191, 36, 0.42);
+            --accent-text: #fdba74;
+            --btn-primary-text: #271105;
+            --ring-track: rgba(255, 255, 255, 0.08);
+            --ring-glow: drop-shadow(0 0 10px rgba(251, 191, 36, 0.5)) drop-shadow(0 0 22px rgba(251, 146, 60, 0.4));
+            --card-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+            --radius-card: 24px;
+        }
+
+        [data-theme="strawberry-milk"] {
+            --font-main: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+            --bg-body: radial-gradient(circle at 50% 0%, #ffe4ef 0%, #fff5f8 55%, #fff9fb 100%);
+            --bg-shell: linear-gradient(180deg, #fff1f6 0%, #fff8fa 55%, #fffdfd 100%);
+            --bg-aurora: rgba(244, 114, 182, 0.22);
+            --bg-card: rgba(255, 255, 255, 0.86);
+            --bg-card-strong: #ffffff;
+            --bg-subtle: rgba(251, 207, 232, 0.35);
+            --bg-nav: rgba(255, 255, 255, 0.92);
+            --border-card: rgba(244, 114, 182, 0.22);
+            --border-strong: rgba(244, 114, 182, 0.38);
+            --text-main: #4a2036;
+            --text-sub: #8f5672;
+            --text-muted: #b5839c;
+            --accent-1: #f472b6;
+            --accent-2: #c084fc;
+            --accent-3: #ec4899;
+            --accent-soft: rgba(244, 114, 182, 0.14);
+            --accent-border: rgba(244, 114, 182, 0.48);
+            --accent-text: #db2777;
+            --btn-primary-text: #ffffff;
+            --ring-track: rgba(244, 114, 182, 0.16);
+            --ring-glow: drop-shadow(0 0 8px rgba(244, 114, 182, 0.45));
+            --card-shadow: 0 10px 26px -8px rgba(236, 72, 153, 0.16);
+            --radius-card: 28px;
+        }
+
+        [data-theme="mint-soda"] {
+            --font-main: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+            --bg-body: radial-gradient(circle at 50% 0%, #d1fae5 0%, #ecfdf5 55%, #f7fefc 100%);
+            --bg-shell: linear-gradient(180deg, #e8fdf5 0%, #f4fefa 55%, #ffffff 100%);
+            --bg-aurora: rgba(45, 212, 191, 0.24);
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --bg-card-strong: #ffffff;
+            --bg-subtle: rgba(167, 243, 208, 0.35);
+            --bg-nav: rgba(255, 255, 255, 0.92);
+            --border-card: rgba(20, 184, 166, 0.2);
+            --border-strong: rgba(20, 184, 166, 0.36);
+            --text-main: #113c38;
+            --text-sub: #3c7872;
+            --text-muted: #6ea39d;
+            --accent-1: #14b8a6;
+            --accent-2: #38bdf8;
+            --accent-3: #0d9488;
+            --accent-soft: rgba(20, 184, 166, 0.14);
+            --accent-border: rgba(20, 184, 166, 0.45);
+            --accent-text: #0f766e;
+            --btn-primary-text: #ffffff;
+            --ring-track: rgba(20, 184, 166, 0.15);
+            --ring-glow: drop-shadow(0 0 8px rgba(20, 184, 166, 0.4));
+            --card-shadow: 0 10px 26px -8px rgba(20, 184, 166, 0.16);
+            --radius-card: 28px;
+        }
+
+        /* =========================================================
+           共通コンポーネントスタイル
+        ========================================================= */
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        .app-shell {
+            background: var(--bg-shell);
+            border-color: var(--border-strong);
+            transition: background 0.4s ease, border-color 0.3s ease;
+        }
+
+        .aurora-blob {
+            background: var(--bg-aurora);
+            transition: background 0.4s ease;
+        }
+
+        .theme-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-card);
+            box-shadow: var(--card-shadow);
+            border-radius: var(--radius-card);
+            transition: background 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+        }
+
+        .theme-modal {
+            background: var(--bg-card-strong);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            border-radius: var(--radius-card);
+        }
+
+        .theme-subtle {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+        }
+
+        .theme-nav {
+            background: var(--bg-nav);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+        }
+
+        .text-main { color: var(--text-main); }
+        .text-sub { color: var(--text-sub); }
+        .text-muted { color: var(--text-muted); }
+        .text-accent { color: var(--accent-text); }
+
+        .btn-accent-soft {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent-text);
+        }
+
+        .btn-accent-grad {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: var(--btn-primary-text);
+        }
+
+        .accent-bar-grad {
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+        }
+
+        /* リンググロー */
+        .ring-glow {
+            filter: var(--ring-glow);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* バネアニメーション */
+        .spring-btn {
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease;
+        }
+        .spring-btn:active {
+            transform: scale(0.9);
+        }
+
+        @keyframes popCheck {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.26); }
+            70% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popCheck 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* パーティクル */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 9999px;
+            z-index: 200;
+            animation: particleBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes particleBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* スライダー */
+        input[type="range"].theme-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: var(--ring-track);
+            outline: none;
+        }
+        input[type="range"].theme-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        input[type="range"].theme-slider::-webkit-slider-thumb:active {
+            transform: scale(1.22);
+        }
+
+        /* スクロールバー非表示 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 棒グラフ */
+        .chart-bar {
+            transition: height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* かわいいテーマ用デコレーション表示制御 */
+        .cute-only { display: none; }
+        [data-theme="strawberry-milk"] .cute-only,
+        [data-theme="mint-soda"] .cute-only {
+            display: inline-flex;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-start sm:py-6 px-0 sm:px-4">
+
+    <!-- iPhoneサイズコンテナ -->
+    <div id="app-shell" class="app-shell relative w-full max-w-[430px] min-h-screen sm:min-h-[860px] sm:rounded-[44px] sm:border sm:shadow-[0_25px_70px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col pb-24">
+
+        <!-- オーロラ光 -->
+        <div class="aurora-blob pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-56 rounded-full blur-[80px]"></div>
+
+        <!-- ヘッダー -->
+        <header class="relative z-10 pt-7 pb-2 px-6 text-center">
+            <div class="inline-flex items-center justify-center gap-1.5">
+                <span class="cute-only text-accent"><i data-lucide="heart" class="w-4 h-4 fill-current"></i></span>
+                <h1 class="text-lg font-extrabold tracking-tight text-main">365日 継続システム</h1>
+                <span class="cute-only text-accent"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+            </div>
+            <p id="today-date" class="text-xs font-medium text-sub tracking-wide mt-0.5"></p>
+        </header>
+
+        <!-- =========================================================
+             TAB 1: STREAKS (ホーム)
+        ========================================================= -->
+        <main id="view-streaks" class="relative z-10 flex-1 px-5 space-y-4 overflow-y-auto no-scrollbar pb-6">
+
+            <!-- 期間切り替えセグメントコントロール -->
+            <div class="grid grid-cols-3 gap-1.5 theme-subtle p-1.5 rounded-2xl">
+                <button onclick="setStreaksPeriod('day')" id="seg-day" class="spring-btn py-2 rounded-xl text-xs font-bold">今日</button>
+                <button onclick="setStreaksPeriod('week')" id="seg-week" class="spring-btn py-2 rounded-xl text-xs font-bold">1週間</button>
+                <button onclick="setStreaksPeriod('month')" id="seg-month" class="spring-btn py-2 rounded-xl text-xs font-bold">1ヶ月</button>
+            </div>
+
+            <!-- エネルギー・リング -->
+            <section class="flex flex-col items-center justify-center py-1">
+                <div class="relative w-48 h-48 flex items-center justify-center">
+                    <svg class="w-full h-full" viewBox="0 0 200 200">
+                        <defs>
+                            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color: var(--accent-1)" />
+                                <stop offset="55%" style="stop-color: var(--accent-2)" />
+                                <stop offset="100%" style="stop-color: var(--accent-3)" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="100" cy="100" r="82" fill="transparent" style="stroke: var(--ring-track)" stroke-width="14" />
+                        <circle id="progress-ring" class="progress-ring-circle ring-glow" cx="100" cy="100" r="82" fill="transparent" stroke="url(#ringGradient)" stroke-width="14" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22" />
+                    </svg>
+
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <div id="flame-icon" class="mb-0.5 text-accent transition-transform duration-500">
+                            <i data-lucide="flame" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex items-baseline justify-center">
+                            <span id="percent-text" class="text-4xl font-extrabold tracking-tight text-main">0</span>
+                            <span class="text-lg font-bold text-accent ml-0.5">%</span>
+                        </div>
+                        <p id="ring-subtitle" class="mt-0.5 text-[11px] font-medium text-sub">今日の平均達成率</p>
+                        <div class="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full btn-accent-soft text-[10px] font-bold">
+                            <i data-lucide="zap" class="w-3 h-3"></i>
+                            <span id="streak-days-text">0日連続</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 今日の振り返り一言ログ -->
+            <section class="theme-card p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="pen-line" class="w-3.5 h-3.5 text-accent"></i>
+                        <h2 class="text-xs font-bold text-main">今日の振り返り一言ログ</h2>
+                    </div>
+                    <span id="today-memo-status" class="text-[10px] text-muted">自動保存</span>
+                </div>
+                <div class="flex gap-2">
+                    <input
+                        id="today-memo-input"
+                        type="text"
+                        placeholder="例：眠かったけど5分だけやれた！"
+                        class="flex-1 theme-subtle rounded-xl px-3 py-2 text-xs text-main placeholder:text-muted focus:outline-none focus:ring-1"
+                        style="--tw-ring-color: var(--accent-1);"
+                        onkeydown="if(event.key==='Enter'){ saveTodayMemo(); this.blur(); }"
+                    >
+                    <button onclick="saveTodayMemo()" class="spring-btn btn-accent-soft px-3 py-2 rounded-xl text-xs font-bold shrink-0">
+                        保存
+                    </button>
+                </div>
+            </section>
+
+            <!-- 目標リストヘッダー -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <div>
+                        <h2 id="goals-section-title" class="text-sm font-bold text-main">今日の目標</h2>
+                        <p class="text-[11px] text-sub">強度と達成度を目標ごとに調整</p>
+                    </div>
+                    <button onclick="openGoalModal()" class="spring-btn btn-accent-soft flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>目標を追加</span>
+                    </button>
+                </div>
+
+                <!-- 目標カード一覧 -->
+                <div id="goals-list" class="space-y-3.5"></div>
+            </section>
+        </main>
+
+        <!-- =========================================================
+             TAB 2: CALENDAR (過去編集＆振り返り)
+        ========================================================= -->
+        <main id="view-calendar" class="hidden relative z-10 flex-1 px-5 space-y-4 overflow-y-auto no-scrollbar pb-6">
+
+            <!-- 月間カレンダーカード -->
+            <section class="theme-card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <button onclick="changeCalendarMonth(-1)" class="spring-btn theme-subtle p-2 rounded-xl text-main">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <h2 id="cal-month-label" class="text-sm font-extrabold text-main">2026年 12月</h2>
+                    <button onclick="changeCalendarMonth(1)" class="spring-btn theme-subtle p-2 rounded-xl text-main">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- 曜日ヘッダー -->
+                <div class="grid grid-cols-7 text-center text-[10px] font-bold text-muted pb-1">
+                    <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="text-sky-400">土</span><span class="text-rose-400">日</span>
+                </div>
+
+                <!-- 日付グリッド -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+                <!-- 凡例 -->
+                <div class="flex items-center justify-between pt-2 border-t text-[10px] text-muted" style="border-color: var(--border-card)">
+                    <span>日付をタップして記録を編集</span>
+                    <div class="flex items-center gap-2">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full accent-bar-grad"></span>80%+</span>
+                        <span class="flex items-center gap-1"><i data-lucide="message-square" class="w-2.5 h-2.5 text-accent"></i>メモ</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 最近の振り返りログ一覧 -->
+            <section class="theme-card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="book-open" class="w-4 h-4 text-accent"></i>
+                        <h2 class="text-sm font-bold text-main">最近の振り返りログ</h2>
+                    </div>
+                    <span class="text-[10px] text-muted">タップで編集</span>
+                </div>
+                <div id="recent-memos-list" class="space-y-2.5"></div>
+            </section>
+        </main>
+
+        <!-- =========================================================
+             TAB 3: ANALYTICS (分析＆AI診断)
+        ========================================================= -->
+        <main id="view-analytics" class="hidden relative z-10 flex-1 px-5 space-y-4 overflow-y-auto no-scrollbar pb-6">
+
+            <!-- AIアルゴリズム診断カード (Gemini API連動 ＋ ローカルフォールバック) -->
+            <section class="theme-card p-4 space-y-3" style="border-color: var(--accent-border)">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 rounded-xl btn-accent-grad flex items-center justify-center shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-xs font-extrabold text-main truncate">AI 継続アルゴリズム診断</h2>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span id="ai-mode-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full btn-accent-soft">⚡ ローカル分析モード</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="btn-run-ai" onclick="runAIDiagnosis()" class="spring-btn btn-accent-grad px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 shadow-md shrink-0">
+                        <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                        <span>AIで詳細診断</span>
+                    </button>
+                </div>
+
+                <!-- ローカルモード時のAPIキー設定案内バナー -->
+                <button id="ai-setup-banner" onclick="switchTab('settings')" class="hidden spring-btn w-full theme-subtle rounded-xl px-3 py-2 text-left flex items-center justify-between gap-2 border" style="border-color: var(--accent-border)">
+                    <span class="text-[11px] text-sub leading-snug">
+                        <strong class="text-accent">Settingsで無料APIキーを設定</strong>すると、振り返りログまで読み込む本物のAI診断が解放されます
+                    </span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-accent shrink-0"></i>
+                </button>
+
+                <!-- 診断結果表示エリア -->
+                <div id="ai-diagnosis-content" class="theme-subtle rounded-2xl p-3.5 text-xs text-main leading-relaxed space-y-2.5">
+                    <p class="text-sub">「AIで詳細診断」ボタンを押すと、あなたの達成率推移・曜日＆時間帯の傾向・強度の使い分け・振り返りメモを総合分析し、パーソナルアドバイスを作成します。</p>
+                </div>
+            </section>
+
+            <!-- 期間切り替え (1週間 / 1ヶ月) -->
+            <div class="grid grid-cols-2 gap-1.5 theme-subtle p-1.5 rounded-2xl">
+                <button onclick="setAnalyticsPeriod('week')" id="an-seg-week" class="spring-btn py-2 rounded-xl text-xs font-bold">直近 1週間</button>
+                <button onclick="setAnalyticsPeriod('month')" id="an-seg-month" class="spring-btn py-2 rounded-xl text-xs font-bold">直近 1ヶ月</button>
+            </div>
+
+            <!-- 総合サマリー3カード -->
+            <section class="grid grid-cols-3 gap-2.5">
+                <div class="theme-card p-3 text-center">
+                    <p class="text-[10px] text-sub font-medium">期間平均</p>
+                    <p class="text-xl font-extrabold text-accent mt-1"><span id="an-avg">0</span><span class="text-xs ml-0.5">%</span></p>
+                </div>
+                <div class="theme-card p-3 text-center">
+                    <p class="text-[10px] text-sub font-medium">実施日数</p>
+                    <p class="text-xl font-extrabold text-main mt-1"><span id="an-active-days">0</span><span id="an-total-days" class="text-[11px] text-sub font-normal">/7日</span></p>
+                </div>
+                <div class="theme-card p-3 text-center">
+                    <p class="text-[10px] text-sub font-medium">最長連続</p>
+                    <p class="text-xl font-extrabold text-main mt-1"><span id="an-max-streak">0</span><span class="text-xs ml-0.5 font-normal text-sub">日</span></p>
+                </div>
+            </section>
+
+            <!-- 日別達成率推移グラフ -->
+            <section class="theme-card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-main">日別達成率の推移</h2>
+                        <p class="text-[10px] text-sub">バーをタップで詳細を表示</p>
+                    </div>
+                    <span id="chart-selected-info" class="text-[11px] font-bold btn-accent-soft px-2.5 py-1 rounded-full">今日: --%</span>
+                </div>
+                <div class="pt-2">
+                    <div id="analytics-chart" class="h-32 flex items-end justify-between gap-1 px-1"></div>
+                    <div id="analytics-chart-labels" class="flex justify-between text-[10px] text-muted mt-2 px-1"></div>
+                </div>
+            </section>
+
+            <!-- 曜日別の成功率分析 -->
+            <section class="theme-card p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-sm font-bold text-main">曜日別の成功率</h2>
+                    <div id="weekday-badges" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+                <div id="weekday-chart" class="h-28 flex items-end justify-between gap-2 pt-2 px-1"></div>
+                <div class="grid grid-cols-7 text-center text-[10px] font-bold text-sub">
+                    <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+                </div>
+            </section>
+
+            <!-- 時間帯別の成功率分析 -->
+            <section class="theme-card p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-sm font-bold text-main">時間帯別の実行傾向</h2>
+                    <span id="golden-time-badge" class="text-[10px] font-bold btn-accent-soft px-2.5 py-0.5 rounded-full">分析中</span>
+                </div>
+                <div id="timeslot-chart" class="space-y-2.5"></div>
+            </section>
+
+            <!-- 目標別パフォーマンス一覧 -->
+            <section class="theme-card p-4 space-y-3">
+                <h2 class="text-sm font-bold text-main">目標別パフォーマンス</h2>
+                <div id="an-goal-performance" class="space-y-3.5"></div>
+            </section>
+        </main>
+
+        <!-- =========================================================
+             TAB 4: SETTINGS (設定・着せ替え・バックアップ)
+        ========================================================= -->
+        <main id="view-settings" class="hidden relative z-10 flex-1 px-5 space-y-4 overflow-y-auto no-scrollbar pb-6">
+
+            <!-- Gemini AI 連携設定 (Google AI Studio) -->
+            <section class="theme-card p-4 space-y-3" style="border-color: var(--accent-border)">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-accent"></i>
+                        <h2 class="text-sm font-bold text-main">Gemini AI 連携設定</h2>
+                    </div>
+                    <span id="api-key-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full theme-subtle text-sub">未設定</span>
+                </div>
+                <p class="text-[11px] text-sub leading-relaxed">
+                    Google AI Studioの無料APIキーを設定すると、GitHub Pages等で公開した後も本物のGemini AIが振り返りログまで読み込んで診断します。キーはこの端末のブラウザ内にのみ安全に保存されます。
+                </p>
+
+                <!-- APIキー入力欄 -->
+                <div class="relative flex items-center">
+                    <input
+                        id="gemini-api-key-input"
+                        type="password"
+                        autocomplete="off"
+                        placeholder="AIzaSy... (APIキーを貼り付け)"
+                        class="w-full theme-subtle rounded-xl pl-3 pr-10 py-2.5 text-xs text-main font-mono placeholder:font-sans placeholder:text-muted focus:outline-none focus:ring-1"
+                        style="--tw-ring-color: var(--accent-1);"
+                    >
+                    <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2.5 text-sub hover:text-main p-1" title="表示/非表示">
+                        <i id="api-key-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- 操作ボタン -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="saveGeminiApiKey()" class="spring-btn btn-accent-grad py-2 px-2 rounded-xl text-[11px] font-extrabold shadow-sm">
+                        キーを保存
+                    </button>
+                    <button id="btn-test-api" onclick="testGeminiApiKey()" class="spring-btn btn-accent-soft py-2 px-2 rounded-xl text-[11px] font-bold">
+                        接続テスト
+                    </button>
+                    <button onclick="deleteGeminiApiKey()" class="spring-btn py-2 px-2 rounded-xl text-[11px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30">
+                        キーを削除
+                    </button>
+                </div>
+
+                <!-- 接続テスト結果表示 -->
+                <p id="api-test-result" class="hidden text-[11px] font-bold px-3 py-2 rounded-xl theme-subtle"></p>
+
+                <!-- 3ステップ取得ガイド (アコーディオン) -->
+                <details class="theme-subtle rounded-xl p-3 text-[11px] text-sub">
+                    <summary class="font-bold text-main cursor-pointer select-none flex items-center justify-between">
+                        <span>無料APIキーの取得方法（3ステップ）</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-accent"></i>
+                    </summary>
+                    <ol class="mt-2.5 space-y-1.5 list-decimal list-inside leading-relaxed">
+                        <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-accent underline font-bold">Google AI Studio</a> を開き、Googleアカウントでログインします。</li>
+                        <li>「<strong>APIキーを作成（Create API key）</strong>」ボタンを押し、発行された文字列をコピーします。</li>
+                        <li>上の入力欄に貼り付けて「<strong>キーを保存</strong>」→「<strong>接続テスト</strong>」を押せば完了です！</li>
+                    </ol>
+                </details>
+            </section>
+
+            <!-- テーマカラー着せ替え -->
+            <section class="theme-card p-4 space-y-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="palette" class="w-4 h-4 text-accent"></i>
+                    <h2 class="text-sm font-bold text-main">テーマ着せ替え</h2>
+                </div>
+                <div id="theme-picker" class="grid grid-cols-1 gap-2"></div>
+            </section>
+
+            <!-- データバックアップ＆復元 -->
+            <section class="theme-card p-4 space-y-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-accent"></i>
+                    <h2 class="text-sm font-bold text-main">データバックアップ＆復元</h2>
+                </div>
+                <p class="text-[11px] text-sub leading-relaxed">
+                    機種変更やブラウザの履歴消去に備えて、記録をJSON形式で保存・復元できます。
+                </p>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="downloadBackupJson()" class="spring-btn btn-accent-soft py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>JSONを保存</span>
+                    </button>
+                    <button onclick="copyBackupText()" class="spring-btn btn-accent-soft py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>テキストコピー</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <label class="spring-btn theme-subtle py-2.5 px-3 rounded-2xl text-xs font-bold text-main flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-accent"></i>
+                        <span>ファイルから復元</span>
+                        <input type="file" accept=".json,application/json" class="hidden" onchange="handleRestoreFile(event)">
+                    </label>
+                    <button onclick="openRestoreTextModal()" class="spring-btn theme-subtle py-2.5 px-3 rounded-2xl text-xs font-bold text-main flex items-center justify-center gap-1.5">
+                        <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-accent"></i>
+                        <span>テキストから復元</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- その他設定 -->
+            <section class="theme-card p-4 space-y-4">
+                <h2 class="text-sm font-bold text-main">その他設定</h2>
+
+                <!-- 効果音トグル -->
+                <div class="flex items-center justify-between py-1">
+                    <div>
+                        <p class="text-xs font-bold text-main">効果音 (Web Audio)</p>
+                        <p class="text-[11px] text-sub">達成時やボタン操作時のサウンド</p>
+                    </div>
+                    <button id="settings-sound-btn" onclick="toggleSound()" class="spring-btn w-12 h-7 rounded-full p-1 transition-colors flex items-center">
+                        <span id="settings-sound-knob" class="w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+                    </button>
+                </div>
+
+                <div class="border-t pt-3 space-y-2" style="border-color: var(--border-card)">
+                    <button onclick="openConfirmModal('demo')" class="spring-btn theme-subtle w-full py-2.5 rounded-2xl text-xs font-bold text-main">
+                        デモデータを再生成 (過去21日分)
+                    </button>
+                    <button onclick="openConfirmModal('clear')" class="spring-btn w-full py-2.5 rounded-2xl text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30">
+                        全データを消去して真っさらから始める
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- =========================================================
+             下部4タブ フローティングナビゲーション
+        ========================================================= -->
+        <nav class="fixed sm:absolute bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[390px] z-30 theme-nav rounded-full px-3 py-2.5 grid grid-cols-4 gap-1">
+            <button onclick="switchTab('streaks')" id="nav-streaks" class="spring-btn flex flex-col items-center gap-0.5 text-accent">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Streaks</span>
+            </button>
+            <button onclick="switchTab('calendar')" id="nav-calendar" class="spring-btn flex flex-col items-center gap-0.5 text-muted">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Calendar</span>
+            </button>
+            <button onclick="switchTab('analytics')" id="nav-analytics" class="spring-btn flex flex-col items-center gap-0.5 text-muted">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Analytics</span>
+            </button>
+            <button onclick="switchTab('settings')" id="nav-settings" class="spring-btn flex flex-col items-center gap-0.5 text-muted">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Settings</span>
+            </button>
+        </nav>
+
+        <!-- =========================================================
+             モーダル1: 目標の追加 / 編集
+        ========================================================= -->
+        <div id="goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+            <div class="theme-modal w-full max-w-[360px] p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="goal-modal-title" class="text-base font-extrabold text-main">新しい目標を追加</h3>
+                    <button onclick="closeGoalModal()" class="text-sub hover:text-main p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="goal-form" onsubmit="handleSaveGoal(event)" class="space-y-3">
+                    <input type="hidden" id="edit-goal-id">
+                    <div>
+                        <label class="block text-xs font-bold text-sub mb-1">目標名</label>
+                        <input id="input-title" type="text" required placeholder="例：ランニング、日記" class="w-full theme-subtle rounded-xl px-3 py-2 text-sm text-main focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-400 mb-1">強度：低（最小ハードル）</label>
+                        <input id="input-low" type="text" required placeholder="例：シューズを履くだけ" class="w-full theme-subtle rounded-xl px-3 py-2 text-sm text-main focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-amber-400 mb-1">強度：中（標準）</label>
+                        <input id="input-medium" type="text" required placeholder="例：15分ウォーキング" class="w-full theme-subtle rounded-xl px-3 py-2 text-sm text-main focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-accent mb-1">強度：高（チャレンジ）</label>
+                        <input id="input-high" type="text" required placeholder="例：30分ランニング" class="w-full theme-subtle rounded-xl px-3 py-2 text-sm text-main focus:outline-none">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeGoalModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold theme-subtle text-sub">キャンセル</button>
+                        <button type="submit" class="spring-btn flex-1 py-2.5 rounded-xl text-xs font-extrabold btn-accent-grad shadow-md">保存する</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             モーダル2: 過去日付の詳細編集 (カレンダーから起動)
+        ========================================================= -->
+        <div id="day-edit-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4">
+            <div class="theme-modal w-full max-w-[400px] max-h-[85vh] flex flex-col rounded-b-none sm:rounded-[28px] overflow-hidden">
+                <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--border-card)">
+                    <div>
+                        <h3 id="day-edit-title" class="text-base font-extrabold text-main">2026年12月8日</h3>
+                        <p class="text-[11px] text-sub">この日の達成度と振り返りを編集</p>
+                    </div>
+                    <button onclick="closeDayEditModal()" class="text-sub hover:text-main p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+
+                <div class="p-4 space-y-4 overflow-y-auto no-scrollbar flex-1">
+                    <!-- その日の振り返りログ -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-main flex items-center gap-1.5">
+                            <i data-lucide="pen-line" class="w-3.5 h-3.5 text-accent"></i>
+                            <span>振り返り一言ログ</span>
+                        </label>
+                        <input id="day-edit-memo" type="text" placeholder="この日の気づきや感想を入力..." class="w-full theme-subtle rounded-xl px-3 py-2.5 text-xs text-main focus:outline-none">
+                    </div>
+
+                    <!-- その日の各目標 -->
+                    <div id="day-edit-goals" class="space-y-3"></div>
+                </div>
+
+                <div class="p-4 border-t" style="border-color: var(--border-card)">
+                    <button onclick="saveDayEditModal()" class="spring-btn w-full py-3 rounded-2xl text-xs font-extrabold btn-accent-grad shadow-md">
+                        変更を保存して閉じる
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             モーダル3: テキストからバックアップ復元
+        ========================================================= -->
+        <div id="restore-text-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+            <div class="theme-modal w-full max-w-[360px] p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-main">バックアップテキストから復元</h3>
+                    <button onclick="closeRestoreTextModal()" class="text-sub p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <p class="text-[11px] text-sub">コピーしておいたJSONテキストを下に貼り付けてください。</p>
+                <textarea id="restore-textarea" rows="5" placeholder='{"goals": [...], ...}' class="w-full theme-subtle rounded-xl p-3 text-xs text-main font-mono focus:outline-none"></textarea>
+                <div class="flex gap-2">
+                    <button onclick="closeRestoreTextModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold theme-subtle text-sub">キャンセル</button>
+                    <button onclick="confirmRestoreFromText()" class="spring-btn flex-1 py-2.5 rounded-xl text-xs font-extrabold btn-accent-grad">復元する</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             モーダル4: 汎用確認ダイアログ (alert/confirm代替)
+        ========================================================= -->
+        <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+            <div class="theme-modal w-full max-w-[330px] p-5 space-y-4 text-center">
+                <h3 id="confirm-title" class="text-base font-extrabold text-main">確認</h3>
+                <p id="confirm-message" class="text-xs text-sub leading-relaxed"></p>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold theme-subtle text-sub">キャンセル</button>
+                    <button id="confirm-ok-btn" class="spring-btn flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-rose-500 text-white">実行する</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- トースト通知 -->
+        <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+            <div class="theme-nav px-4 py-2 rounded-full text-xs font-bold text-main shadow-lg whitespace-nowrap flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-accent"></i>
+                <span id="toast-text"></span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================
+        // 定数・テーマ定義・ユーティリティ
+        // =========================================================
+        const STORAGE_KEY = 'streak_system_365_complete_v1';
+        const API_KEY_STORAGE = 'streak_system_365_gemini_api_key';
+
+        function getSavedGeminiApiKey() {
+            try {
+                return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        const THEMES = [
+            { id: 'neon-cyan', name: 'ネオンシアン', desc: '洗練ダーク × シアン＆エメラルド', colors: ['#0b132b', '#22d3ee', '#34d399'] },
+            { id: 'deep-purple', name: 'ディープパープル', desc: '夜・集中ダーク × バイオレット', colors: ['#1a0c30', '#c084fc', '#f472b6'] },
+            { id: 'sunset-orange', name: 'サンセットオレンジ', desc: '温かみダーク × オレンジ＆ゴールド', colors: ['#21140f', '#fb923c', '#fbbf24'] },
+            { id: 'strawberry-milk', name: 'ストロベリーミルク', desc: 'かわいいパステルピンク＆ハート装飾', colors: ['#fff1f6', '#f472b6', '#c084fc'] },
+            { id: 'mint-soda', name: 'ミントソーダ', desc: '爽やかパステルミント＆ホワイト', colors: ['#e8fdf5', '#14b8a6', '#38bdf8'] }
+        ];
+
+        const TIME_SLOTS = [
+            { id: 'morning', label: '朝 (5-11時)', icon: 'sunrise' },
+            { id: 'noon', label: '昼 (11-16時)', icon: 'sun' },
+            { id: 'evening', label: '夕方 (16-19時)', icon: 'sunset' },
+            { id: 'night', label: '夜 (19-23時)', icon: 'moon' },
+            { id: 'late', label: '深夜 (23-5時)', icon: 'sparkles' }
+        ];
+
+        const WEEKDAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
+
+        function formatDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDateKey(key) {
+            const [y, m, d] = key.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function getTodayKey() {
+            return formatDateKey(new Date());
+        }
+
+        function getPastDateKeys(daysCount) {
+            const keys = [];
+            const today = new Date();
+            for (let i = daysCount - 1; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                keys.push(formatDateKey(d));
+            }
+            return keys;
+        }
+
+        function getCurrentTimeSlot() {
+            const h = new Date().getHours();
+            if (h >= 5 && h < 11) return 'morning';
+            if (h >= 11 && h < 16) return 'noon';
+            if (h >= 16 && h < 19) return 'evening';
+            if (h >= 19 && h < 23) return 'night';
+            return 'late';
+        }
+
+        function diffDaysInclusive(startKey, endKey) {
+            const s = parseDateKey(startKey);
+            const e = parseDateKey(endKey);
+            const diff = Math.floor((e - s) / (1000 * 60 * 60 * 24));
+            return Math.max(1, diff + 1);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // =========================================================
+        // デモデータ生成 (初期14日分 / リセット時21日分)
+        // =========================================================
+        function createDemoState(daysBack = 14) {
+            const keys = getPastDateKeys(daysBack);
+            const todayKey = getTodayKey();
+            const start14Key = keys[0];
+            const added3DaysAgoKey = keys[Math.max(0, keys.length - 4)]; // 3日前に途中追加
+
+            const sampleMemos = [
+                '朝のコーヒーを飲みながら読書できた。気持ちいいスタート！',
+                '仕事で疲れたけど、強度を「低」に下げて1分だけストレッチした。ゼロにしなくて偉い。',
+                '休日はやっぱりリズムが崩れやすいかも。午前に終わらせる工夫をしよう。',
+                '英語アプリを新しく追加！まずは1日1単語から気軽に続けてみる。',
+                '夜21時ごろが一番集中できる気がする。今日もいいペース。',
+                '眠かったけど5分だけやったら意外とノってきた！'
+            ];
+
+            const memos = {};
+            keys.forEach((k, idx) => {
+                if (idx % 3 === 1 && k !== todayKey) {
+                    memos[k] = sampleMemos[idx % sampleMemos.length];
+                }
+            });
+
+            const buildHistory = (createdAt, baseRate, preferredSlot) => {
+                const hist = {};
+                keys.forEach(k => {
+                    if (k < createdAt) return;
+                    if (k === todayKey) {
+                        hist[k] = { progress: 0, intensity: 'medium', timeSlot: null };
+                        return;
+                    }
+                    const dow = parseDateKey(k).getDay();
+                    // 土日はやや低め、平日は高めにして曜日傾向をリアルに
+                    const weekendPenalty = (dow === 0 || dow === 6) ? -0.18 : 0.08;
+                    if (Math.random() < baseRate + weekendPenalty) {
+                        const steps = [40, 60, 80, 100, 100, 100];
+                        const progress = steps[Math.floor(Math.random() * steps.length)];
+                        const intensity = progress === 100 && Math.random() < 0.35 ? 'high' : (Math.random() < 0.6 ? 'medium' : 'low');
+                        const slot = Math.random() < 0.65 ? preferredSlot : TIME_SLOTS[Math.floor(Math.random() * TIME_SLOTS.length)].id;
+                        hist[k] = { progress, intensity, timeSlot: slot };
+                    } else {
+                        hist[k] = { progress: 0, intensity: 'low', timeSlot: null };
+                    }
+                });
+                return hist;
+            };
+
+            return {
+                theme: 'neon-cyan',
+                activeTab: 'streaks',
+                streaksPeriod: 'day',
+                analyticsPeriod: 'week',
+                soundEnabled: true,
+                memos: memos,
+                goals: [
+                    {
+                        id: 'goal-reading',
+                        title: '読書',
+                        createdAt: start14Key,
+                        intensity: 'medium',
+                        tasks: {
+                            low: '本を開いて1ページだけ読む',
+                            medium: '15分の読書と振り返り',
+                            high: '30分集中して読書＋メモ'
+                        },
+                        history: buildHistory(start14Key, 0.85, 'morning')
+                    },
+                    {
+                        id: 'goal-workout',
+                        title: '筋トレ・ストレッチ',
+                        createdAt: start14Key,
+                        intensity: 'low',
+                        tasks: {
+                            low: 'ストレッチを1分だけ行う',
+                            medium: 'スクワット15回・腕立て10回',
+                            high: '体幹＋筋トレメニュー25分'
+                        },
+                        history: buildHistory(start14Key, 0.68, 'night')
+                    },
+                    {
+                        id: 'goal-english',
+                        title: '英語学習（途中追加）',
+                        createdAt: added3DaysAgoKey,
+                        intensity: 'medium',
+                        tasks: {
+                            low: '英単語を1つだけ確認する',
+                            medium: '英語アプリを10分進める',
+                            high: 'リスニング20分＋音読'
+                        },
+                        history: buildHistory(added3DaysAgoKey, 0.88, 'night')
+                    }
+                ]
+            };
+        }
+
+        let state = createDemoState(14);
+        let calYear = new Date().getFullYear();
+        let calMonth = new Date().getMonth(); // 0-11
+        let editingDateKey = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.goals)) {
+                        state = { ...state, ...parsed };
+                    }
+                }
+            } catch (e) {
+                console.warn('loadState error:', e);
+            }
+            const todayKey = getTodayKey();
+            if (!state.memos) state.memos = {};
+            state.goals.forEach(g => {
+                if (!g.createdAt) g.createdAt = todayKey;
+                if (!g.history) g.history = {};
+                if (!g.history[todayKey]) {
+                    g.history[todayKey] = { progress: 0, intensity: g.intensity || 'medium', timeSlot: null };
+                }
+            });
+            applyTheme(state.theme || 'neon-cyan', false);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('saveState error:', e);
+            }
+        }
+
+        // =========================================================
+        // テーマ適用
+        // =========================================================
+        function applyTheme(themeId, notify = true) {
+            state.theme = themeId;
+            document.documentElement.setAttribute('data-theme', themeId);
+            saveState();
+            if (state.activeTab === 'settings') renderSettingsView();
+            if (notify) {
+                const t = THEMES.find(x => x.id === themeId);
+                showToast(`テーマを「${t ? t.name : themeId}」に変更しました`);
+                playSound('tap');
+            }
+        }
+
+        // =========================================================
+        // Web Audio API 効果音 & パーティクル
+        // =========================================================
+        let audioCtx = null;
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'complete') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.13);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(540, now + 0.05);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                }
+            } catch (e) {}
+        }
+
+        function spawnParticles(x, y) {
+            const style = getComputedStyle(document.documentElement);
+            const c1 = style.getPropertyValue('--accent-1').trim() || '#22d3ee';
+            const c2 = style.getPropertyValue('--accent-2').trim() || '#34d399';
+            const colors = [c1, c2, '#ffffff'];
+            for (let i = 0; i < 14; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 6 + 4;
+                const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+                const dist = Math.random() * 48 + 24;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${x - size / 2}px`;
+                p.style.top = `${y - size / 2}px`;
+                p.style.backgroundColor = colors[i % colors.length];
+                p.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 680);
+            }
+        }
+
+        // =========================================================
+        // 集計ロジック (途中追加目標の createdAt 完全対策)
+        // =========================================================
+        function getGoalStats(goal, period) {
+            const days = period === 'day' ? 1 : (period === 'week' ? 7 : 30);
+            const allKeys = getPastDateKeys(days);
+            const createdAt = goal.createdAt || getTodayKey();
+
+            // max(期間開始日, createdAt) 以降の日数だけで計算
+            const validKeys = allKeys.filter(k => k >= createdAt);
+            const denom = validKeys.length;
+            if (denom === 0) {
+                return { avg: 0, activeDays: 0, totalDays: 0, topIntensity: goal.intensity || 'medium', streak: 0 };
+            }
+
+            let sum = 0;
+            let activeDays = 0;
+            const intCount = { low: 0, medium: 0, high: 0 };
+
+            validKeys.forEach(k => {
+                const entry = goal.history && goal.history[k];
+                const prog = entry ? (entry.progress || 0) : 0;
+                sum += prog;
+                if (prog > 0) {
+                    activeDays++;
+                    const lvl = entry.intensity || 'medium';
+                    if (intCount[lvl] !== undefined) intCount[lvl]++;
+                }
+            });
+
+            // 連続日数（今日または昨日から遡る）
+            let streak = 0;
+            const keys365 = getPastDateKeys(60).reverse();
+            for (let i = 0; i < keys365.length; i++) {
+                const k = keys365[i];
+                if (k < createdAt) break;
+                const prog = (goal.history && goal.history[k] && goal.history[k].progress) || 0;
+                if (prog > 0) {
+                    streak++;
+                } else if (i === 0) {
+                    // 今日まだ0%でも昨日まで続いていれば継続中とみなす
+                    continue;
+                } else {
+                    break;
+                }
+            }
+
+            let topIntensity = goal.intensity || 'medium';
+            let maxCnt = -1;
+            ['low', 'medium', 'high'].forEach(lvl => {
+                if (intCount[lvl] > maxCnt) {
+                    maxCnt = intCount[lvl];
+                    topIntensity = lvl;
+                }
+            });
+
+            return {
+                avg: Math.round(sum / denom),
+                activeDays,
+                totalDays: denom,
+                topIntensity,
+                streak
+            };
+        }
+
+        function getDayOverallRate(dateKey) {
+            // その日時点で存在していた目標（または遡って記録がある目標）だけで平均を算出
+            const activeGoals = state.goals.filter(g => {
+                const hasRecord = g.history && g.history[dateKey] && g.history[dateKey].progress > 0;
+                return (g.createdAt || getTodayKey()) <= dateKey || hasRecord;
+            });
+            if (activeGoals.length === 0) return null;
+            let sum = 0;
+            activeGoals.forEach(g => {
+                sum += (g.history && g.history[dateKey] && g.history[dateKey].progress) || 0;
+            });
+            return Math.round(sum / activeGoals.length);
+        }
+
+        function getOverallAverage(period) {
+            if (state.goals.length === 0) return 0;
+            let total = 0;
+            let count = 0;
+            state.goals.forEach(g => {
+                const st = getGoalStats(g, period);
+                if (st.totalDays > 0) {
+                    total += st.avg;
+                    count++;
+                }
+            });
+            return count ? Math.round(total / count) : 0;
+        }
+
+        function getGlobalStreak() {
+            const keys = getPastDateKeys(90).reverse();
+            let streak = 0;
+            for (let i = 0; i < keys.length; i++) {
+                const rate = getDayOverallRate(keys[i]);
+                if (rate !== null && rate > 0) {
+                    streak++;
+                } else if (i === 0) {
+                    continue;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        // =========================================================
+        // タブ切り替え
+        // =========================================================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            playSound('tap');
+
+            ['streaks', 'calendar', 'analytics', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tab) {
+                    btn.className = 'spring-btn flex flex-col items-center gap-0.5 text-accent font-bold';
+                } else {
+                    btn.className = 'spring-btn flex flex-col items-center gap-0.5 text-muted';
+                }
+            });
+
+            if (tab === 'streaks') renderStreaksView();
+            if (tab === 'calendar') renderCalendarView();
+            if (tab === 'analytics') renderAnalyticsView();
+            if (tab === 'settings') renderSettingsView();
+            lucide.createIcons();
+        }
+
+        // =========================================================
+        // TAB 1: STREAKS レンダリング
+        // =========================================================
+        function setStreaksPeriod(period) {
+            state.streaksPeriod = period;
+            saveState();
+            playSound('tap');
+            renderStreaksView();
+        }
+
+        function renderStreaksView() {
+            ['day', 'week', 'month'].forEach(p => {
+                const btn = document.getElementById(`seg-${p}`);
+                if (p === state.streaksPeriod) {
+                    btn.className = 'spring-btn py-2 rounded-xl text-xs font-extrabold btn-accent-soft shadow-sm';
+                } else {
+                    btn.className = 'spring-btn py-2 rounded-xl text-xs font-medium text-sub';
+                }
+            });
+
+            const avg = getOverallAverage(state.streaksPeriod);
+            const circle = document.getElementById('progress-ring');
+            const circumference = 2 * Math.PI * 82;
+            circle.style.strokeDashoffset = circumference - (avg / 100) * circumference;
+            document.getElementById('percent-text').textContent = avg;
+
+            const subMap = { day: '今日の平均達成率', week: '直近7日間の平均達成率', month: '直近30日間の平均達成率' };
+            document.getElementById('ring-subtitle').textContent = subMap[state.streaksPeriod];
+            document.getElementById('streak-days-text').textContent = `${getGlobalStreak()}日連続`;
+            document.getElementById('flame-icon').style.transform = avg >= 80 ? 'scale(1.2)' : 'scale(1)';
+
+            const titleMap = { day: '今日の目標', week: '目標ごとの継続状況（1週間）', month: '目標ごとの継続状況（1ヶ月）' };
+            document.getElementById('goals-section-title').textContent = titleMap[state.streaksPeriod];
+
+            // 今日の振り返りメモ読み込み
+            const todayKey = getTodayKey();
+            document.getElementById('today-memo-input').value = state.memos[todayKey] || '';
+
+            renderGoalsList();
+            lucide.createIcons();
+        }
+
+        function renderGoalsList(popGoalId = null) {
+            const container = document.getElementById('goals-list');
+            container.innerHTML = '';
+            const todayKey = getTodayKey();
+
+            if (state.goals.length === 0) {
+                container.innerHTML = `
+                    <div class="theme-card p-6 text-center space-y-2">
+                        <p class="text-xs text-sub">まだ目標がありません。</p>
+                        <button onclick="openGoalModal()" class="spring-btn btn-accent-grad px-4 py-2 rounded-xl text-xs font-bold">最初の目標を追加する</button>
+                    </div>`;
+                return;
+            }
+
+            state.goals.forEach(goal => {
+                const todayEntry = goal.history[todayKey] || { progress: 0, intensity: goal.intensity || 'medium' };
+                const todayProgress = todayEntry.progress || 0;
+                const intensity = goal.intensity || 'medium';
+                const taskText = goal.tasks[intensity] || goal.tasks.medium;
+                const stats = getGoalStats(goal, state.streaksPeriod);
+                const is100 = todayProgress === 100;
+                const popClass = (popGoalId === goal.id) ? 'animate-pop' : '';
+
+                const daysSinceStart = diffDaysInclusive(goal.createdAt || todayKey, todayKey);
+                const startShort = (goal.createdAt || todayKey).slice(5).replace('-', '/');
+
+                const periodBadge = state.streaksPeriod === 'day'
+                    ? `<span class="text-[11px] font-extrabold text-accent">今日 ${todayProgress}%</span>`
+                    : `<span class="text-[11px] font-extrabold text-accent">平均 ${stats.avg}% <span class="text-sub font-normal">(${stats.activeDays}/${stats.totalDays}日)</span></span>`;
+
+                const card = document.createElement('div');
+                card.className = `theme-card p-4 space-y-3`;
+                if (is100) card.style.borderColor = 'var(--accent-border)';
+
+                card.innerHTML = `
+                    <!-- 上段：タイトル・開始日バッジ・編集削除 -->
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full shrink-0 ${is100 ? 'accent-bar-grad' : 'bg-slate-400/50'}"></span>
+                                <h3 class="text-sm font-extrabold text-main truncate">${escapeHtml(goal.title)}</h3>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-[10px] text-muted">開始: ${startShort}〜 (${daysSinceStart}日目)</span>
+                                ${periodBadge}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openGoalModal('${goal.id}')" class="p-1.5 text-muted hover:text-main transition" title="編集">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openConfirmModal('deleteGoal', '${goal.id}')" class="p-1.5 text-muted hover:text-rose-400 transition" title="削除">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 週/月モードのミニバー -->
+                    ${state.streaksPeriod !== 'day' ? `
+                    <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--ring-track)">
+                        <div class="h-full rounded-full accent-bar-grad transition-all duration-500" style="width: ${stats.avg}%"></div>
+                    </div>` : ''}
+
+                    <!-- 個別強度セレクター -->
+                    <div class="grid grid-cols-3 gap-1 theme-subtle p-1 rounded-xl">
+                        <button onclick="setGoalIntensity('${goal.id}', 'low')" class="spring-btn py-1 rounded-lg text-[11px] font-bold ${intensity === 'low' ? 'btn-accent-soft' : 'text-sub'}">低 (最小)</button>
+                        <button onclick="setGoalIntensity('${goal.id}', 'medium')" class="spring-btn py-1 rounded-lg text-[11px] font-bold ${intensity === 'medium' ? 'btn-accent-soft' : 'text-sub'}">中 (標準)</button>
+                        <button onclick="setGoalIntensity('${goal.id}', 'high')" class="spring-btn py-1 rounded-lg text-[11px] font-bold ${intensity === 'high' ? 'btn-accent-soft' : 'text-sub'}">高 (挑戦)</button>
+                    </div>
+
+                    <!-- 強度に対応する今日のタスク -->
+                    <p class="text-xs text-main theme-subtle rounded-xl px-3 py-2 leading-relaxed">
+                        ${escapeHtml(taskText)}
+                    </p>
+
+                    <!-- 達成度スライダー ＋ 100%ボタン -->
+                    <div class="flex items-center gap-3 pt-0.5">
+                        <div class="flex-1 space-y-1">
+                            <div class="flex justify-between text-[10px] text-sub">
+                                <span>今日の達成度</span>
+                                <span id="val-${goal.id}" class="font-extrabold text-main">${todayProgress}%</span>
+                            </div>
+                            <input
+                                type="range" min="0" max="100" step="10" value="${todayProgress}"
+                                oninput="updateGoalProgress('${goal.id}', this.value, false)"
+                                onchange="updateGoalProgress('${goal.id}', this.value, true, event)"
+                                class="theme-slider w-full"
+                            >
+                        </div>
+                        <button
+                            onclick="setGoal100('${goal.id}', event)"
+                            class="spring-btn ${popClass} shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center border ${
+                                is100 ? 'btn-accent-grad shadow-md border-transparent' : 'theme-subtle text-sub'
+                            }"
+                            title="100%達成にする"
+                        >
+                            <i data-lucide="check" class="w-5 h-5 stroke-[3]"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function saveTodayMemo() {
+            const val = document.getElementById('today-memo-input').value.trim();
+            const todayKey = getTodayKey();
+            if (val) state.memos[todayKey] = val;
+            else delete state.memos[todayKey];
+            saveState();
+            playSound('tap');
+            showToast('今日の振り返りを保存しました');
+        }
+
+        function setGoalIntensity(goalId, level) {
+            const goal = state.goals.find(g => g.id === goalId);
+            if (!goal) return;
+            goal.intensity = level;
+            const todayKey = getTodayKey();
+            if (!goal.history[todayKey]) goal.history[todayKey] = { progress: 0, intensity: level, timeSlot: null };
+            goal.history[todayKey].intensity = level;
+            saveState();
+            playSound('tap');
+            renderGoalsList();
+        }
+
+        function updateGoalProgress(goalId, value, isCommit, event) {
+            const num = parseInt(value, 10);
+            const goal = state.goals.find(g => g.id === goalId);
+            if (!goal) return;
+            const todayKey = getTodayKey();
+            const prev = goal.history[todayKey] || { progress: 0, intensity: goal.intensity, timeSlot: null };
+            goal.history[todayKey] = {
+                progress: num,
+                intensity: goal.intensity,
+                timeSlot: num > 0 ? (prev.timeSlot || getCurrentTimeSlot()) : null
+            };
+
+            const label = document.getElementById(`val-${goalId}`);
+            if (label) label.textContent = `${num}%`;
+
+            const avg = getOverallAverage(state.streaksPeriod);
+            const circle = document.getElementById('progress-ring');
+            const circumference = 2 * Math.PI * 82;
+            circle.style.strokeDashoffset = circumference - (avg / 100) * circumference;
+            document.getElementById('percent-text').textContent = avg;
+
+            if (isCommit) {
+                saveState();
+                if (num === 100) {
+                    playSound('complete');
+                    if (event && event.target) {
+                        const rect = event.target.getBoundingClientRect();
+                        spawnParticles(rect.right - 10, rect.top + rect.height / 2);
+                    }
+                } else {
+                    playSound('tap');
+                }
+                renderStreaksView();
+            }
+        }
+
+        function setGoal100(goalId, event) {
+            const goal = state.goals.find(g => g.id === goalId);
+            if (!goal) return;
+            const todayKey = getTodayKey();
+            const cur = (goal.history[todayKey] && goal.history[todayKey].progress) || 0;
+            const nextVal = cur === 100 ? 0 : 100;
+
+            goal.history[todayKey] = {
+                progress: nextVal,
+                intensity: goal.intensity,
+                timeSlot: nextVal > 0 ? getCurrentTimeSlot() : null
+            };
+            saveState();
+
+            if (nextVal === 100) {
+                playSound('complete');
+                if (event) {
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                }
+                renderStreaksView();
+                renderGoalsList(goalId);
+            } else {
+                playSound('tap');
+                renderStreaksView();
+            }
+        }
+
+        // =========================================================
+        // TAB 2: CALENDAR (過去編集＆振り返り)
+        // =========================================================
+        function changeCalendarMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            playSound('tap');
+            renderCalendarView();
+        }
+
+        function renderCalendarView() {
+            document.getElementById('cal-month-label').textContent = `${calYear}年 ${calMonth + 1}月`;
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            const firstDay = new Date(calYear, calMonth, 1);
+            const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+            // 月曜始まり (0=月 ... 6=日)
+            const startOffset = (firstDay.getDay() + 6) % 7;
+            const todayKey = getTodayKey();
+
+            for (let i = 0; i < startOffset; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for (let d = 1; d <= lastDate; d++) {
+                const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const rate = getDayOverallRate(key);
+                const hasMemo = Boolean(state.memos[key]);
+                const isToday = key === todayKey;
+                const isFuture = key > todayKey;
+
+                let dotHtml = `<span class="w-1.5 h-1.5 rounded-full opacity-0"></span>`;
+                if (rate !== null && rate > 0) {
+                    if (rate >= 80) dotHtml = `<span class="w-2 h-2 rounded-full accent-bar-grad"></span>`;
+                    else dotHtml = `<span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent-1); opacity: 0.55"></span>`;
+                }
+
+                const cell = document.createElement('button');
+                cell.disabled = isFuture;
+                cell.className = `spring-btn relative flex flex-col items-center justify-center py-2 rounded-xl text-xs font-bold transition ${
+                    isToday ? 'btn-accent-soft' : 'theme-subtle'
+                } ${isFuture ? 'opacity-30 cursor-not-allowed' : ''}`;
+                cell.onclick = () => openDayEditModal(key);
+
+                cell.innerHTML = `
+                    <span class="text-main">${d}</span>
+                    <div class="flex items-center gap-0.5 mt-1 h-2">
+                        ${dotHtml}
+                        ${hasMemo ? `<i data-lucide="message-square" class="w-2.5 h-2.5 text-accent"></i>` : ''}
+                    </div>
+                `;
+                grid.appendChild(cell);
+            }
+
+            // 最近の振り返りログ一覧
+            const memoList = document.getElementById('recent-memos-list');
+            memoList.innerHTML = '';
+            const memoKeys = Object.keys(state.memos).filter(k => state.memos[k]).sort().reverse().slice(0, 12);
+
+            if (memoKeys.length === 0) {
+                memoList.innerHTML = `<p class="text-xs text-sub text-center py-3">まだ振り返りログがありません。</p>`;
+            } else {
+                memoKeys.forEach(k => {
+                    const dt = parseDateKey(k);
+                    const rate = getDayOverallRate(k);
+                    const item = document.createElement('div');
+                    item.className = 'theme-subtle rounded-2xl p-3 space-y-1 cursor-pointer hover:opacity-90 transition';
+                    item.onclick = () => openDayEditModal(k);
+                    item.innerHTML = `
+                        <div class="flex items-center justify-between text-[10px]">
+                            <span class="font-bold text-accent">${k.replace(/-/g, '/')} (${WEEKDAYS_JP[dt.getDay()]})</span>
+                            ${rate !== null ? `<span class="text-sub font-bold">達成率 ${rate}%</span>` : ''}
+                        </div>
+                        <p class="text-xs text-main leading-relaxed">${escapeHtml(state.memos[k])}</p>
+                    `;
+                    memoList.appendChild(item);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        function openDayEditModal(dateKey) {
+            editingDateKey = dateKey;
+            const dt = parseDateKey(dateKey);
+            document.getElementById('day-edit-title').textContent = `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日 (${WEEKDAYS_JP[dt.getDay()]})`;
+            document.getElementById('day-edit-memo').value = state.memos[dateKey] || '';
+
+            const container = document.getElementById('day-edit-goals');
+            container.innerHTML = '';
+
+            state.goals.forEach(g => {
+                const isBeforeStart = dateKey < (g.createdAt || getTodayKey());
+                const entry = (g.history && g.history[dateKey]) || { progress: 0, intensity: g.intensity || 'medium' };
+                const block = document.createElement('div');
+                block.className = 'theme-subtle rounded-2xl p-3 space-y-2';
+                block.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-main">${escapeHtml(g.title)}</span>
+                        ${isBeforeStart ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-bold">開始前 (遡り記録可)</span>` : ''}
+                    </div>
+                    <div class="grid grid-cols-3 gap-1">
+                        ${['low', 'medium', 'high'].map(lvl => `
+                            <button type="button" onclick="setDayEditIntensity('${g.id}', '${lvl}', this)"
+                                data-goal="${g.id}" data-lvl="${lvl}"
+                                class="day-int-btn-${g.id} py-1 rounded-lg text-[10px] font-bold ${entry.intensity === lvl ? 'btn-accent-soft' : 'text-sub border border-transparent'}">
+                                ${lvl === 'low' ? '低' : lvl === 'medium' ? '中' : '高'}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input id="day-slider-${g.id}" type="range" min="0" max="100" step="10" value="${entry.progress || 0}"
+                            oninput="document.getElementById('day-val-${g.id}').textContent = this.value + '%'"
+                            class="theme-slider flex-1">
+                        <span id="day-val-${g.id}" class="text-xs font-extrabold text-main w-10 text-right">${entry.progress || 0}%</span>
+                        <button type="button" onclick="document.getElementById('day-slider-${g.id}').value=100; document.getElementById('day-val-${g.id}').textContent='100%'; playSound('complete');"
+                            class="spring-btn btn-accent-soft px-2 py-1 rounded-lg text-[10px] font-bold">100%</button>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+
+            document.getElementById('day-edit-modal').classList.remove('hidden');
+            document.getElementById('day-edit-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function setDayEditIntensity(goalId, level, btnEl) {
+            document.querySelectorAll(`.day-int-btn-${goalId}`).forEach(b => {
+                b.className = `day-int-btn-${goalId} py-1 rounded-lg text-[10px] font-bold text-sub border border-transparent`;
+            });
+            btnEl.className = `day-int-btn-${goalId} py-1 rounded-lg text-[10px] font-bold btn-accent-soft`;
+            btnEl.dataset.selected = 'true';
+        }
+
+        function closeDayEditModal() {
+            document.getElementById('day-edit-modal').classList.add('hidden');
+            document.getElementById('day-edit-modal').classList.remove('flex');
+            editingDateKey = null;
+        }
+
+        function saveDayEditModal() {
+            if (!editingDateKey) return;
+            const memo = document.getElementById('day-edit-memo').value.trim();
+            if (memo) state.memos[editingDateKey] = memo;
+            else delete state.memos[editingDateKey];
+
+            state.goals.forEach(g => {
+                const slider = document.getElementById(`day-slider-${g.id}`);
+                if (!slider) return;
+                const prog = parseInt(slider.value, 10);
+                let intensity = (g.history[editingDateKey] && g.history[editingDateKey].intensity) || g.intensity || 'medium';
+                document.querySelectorAll(`.day-int-btn-${g.id}`).forEach(b => {
+                    if (b.classList.contains('btn-accent-soft')) intensity = b.dataset.lvl;
+                });
+                if (!g.history) g.history = {};
+                const prevSlot = (g.history[editingDateKey] && g.history[editingDateKey].timeSlot) || null;
+                g.history[editingDateKey] = {
+                    progress: prog,
+                    intensity: intensity,
+                    timeSlot: prog > 0 ? (prevSlot || 'night') : null
+                };
+            });
+
+            saveState();
+            closeDayEditModal();
+            playSound('complete');
+            renderCalendarView();
+            showToast('過去の記録を更新しました');
+        }
+
+        // =========================================================
+        // TAB 3: ANALYTICS & AIアルゴリズム診断
+        // =========================================================
+        function setAnalyticsPeriod(period) {
+            state.analyticsPeriod = period;
+            saveState();
+            playSound('tap');
+            renderAnalyticsView();
+        }
+
+        function computeWeekdayAndTimeStats() {
+            const keys30 = getPastDateKeys(30);
+            // 曜日別 (0=月 ... 6=日)
+            const wdSum = [0, 0, 0, 0, 0, 0, 0];
+            const wdCnt = [0, 0, 0, 0, 0, 0, 0];
+
+            keys30.forEach(k => {
+                const rate = getDayOverallRate(k);
+                if (rate !== null) {
+                    const idx = (parseDateKey(k).getDay() + 6) % 7;
+                    wdSum[idx] += rate;
+                    wdCnt[idx]++;
+                }
+            });
+
+            const wdAvg = wdSum.map((s, i) => wdCnt[i] > 0 ? Math.round(s / wdCnt[i]) : 0);
+
+            // 時間帯別
+            const slotCounts = { morning: 0, noon: 0, evening: 0, night: 0, late: 0 };
+            let totalSlotRecords = 0;
+            state.goals.forEach(g => {
+                keys30.forEach(k => {
+                    const e = g.history && g.history[k];
+                    if (e && e.progress > 0 && e.timeSlot && slotCounts[e.timeSlot] !== undefined) {
+                        slotCounts[e.timeSlot]++;
+                        totalSlotRecords++;
+                    }
+                });
+            });
+
+            return { wdAvg, wdCnt, slotCounts, totalSlotRecords };
+        }
+
+        function renderAnalyticsView() {
+            // AI診断モードバッジの更新
+            const userApiKey = getSavedGeminiApiKey();
+            const modeBadge = document.getElementById('ai-mode-badge');
+            const setupBanner = document.getElementById('ai-setup-banner');
+            if (userApiKey) {
+                modeBadge.textContent = '✨ Gemini AI モード';
+                setupBanner.classList.add('hidden');
+            } else {
+                modeBadge.textContent = '⚡ ローカル分析モード';
+                setupBanner.classList.remove('hidden');
+            }
+
+            ['week', 'month'].forEach(p => {
+                const btn = document.getElementById(`an-seg-${p}`);
+                btn.className = p === state.analyticsPeriod
+                    ? 'spring-btn py-2 rounded-xl text-xs font-extrabold btn-accent-soft shadow-sm'
+                    : 'spring-btn py-2 rounded-xl text-xs font-medium text-sub';
+            });
+
+            const days = state.analyticsPeriod === 'week' ? 7 : 30;
+            const keys = getPastDateKeys(days);
+            const dailyRates = keys.map(k => getDayOverallRate(k) ?? 0);
+
+            const avg = dailyRates.length ? Math.round(dailyRates.reduce((a, b) => a + b, 0) / dailyRates.length) : 0;
+            const activeDays = dailyRates.filter(r => r > 0).length;
+            let maxStreak = 0, cur = 0;
+            dailyRates.forEach(r => { if (r > 0) { cur++; maxStreak = Math.max(maxStreak, cur); } else cur = 0; });
+
+            document.getElementById('an-avg').textContent = avg;
+            document.getElementById('an-active-days').textContent = activeDays;
+            document.getElementById('an-total-days').textContent = `/${days}日`;
+            document.getElementById('an-max-streak').textContent = maxStreak;
+
+            // 日別推移バーチャート
+            const chartEl = document.getElementById('analytics-chart');
+            const labelsEl = document.getElementById('analytics-chart-labels');
+            chartEl.innerHTML = '';
+            document.getElementById('chart-selected-info').textContent = `今日: ${dailyRates[dailyRates.length - 1] || 0}%`;
+
+            dailyRates.forEach((rate, idx) => {
+                const dStr = keys[idx].slice(5).replace('-', '/');
+                const wrap = document.createElement('div');
+                wrap.className = 'flex-1 h-full flex flex-col justify-end items-center cursor-pointer';
+                wrap.onclick = () => {
+                    document.getElementById('chart-selected-info').textContent = `${dStr}: ${rate}%`;
+                    playSound('tap');
+                };
+                const h = Math.max(rate, 5);
+                const barStyle = rate >= 80
+                    ? 'background: linear-gradient(180deg, var(--accent-1), var(--accent-2));'
+                    : (rate > 0 ? 'background: var(--accent-1); opacity: 0.55;' : 'background: var(--ring-track);');
+                wrap.innerHTML = `<div class="chart-bar w-full max-w-[16px] rounded-t-md" style="height:${h}%; ${barStyle}"></div>`;
+                chartEl.appendChild(wrap);
+            });
+
+            labelsEl.innerHTML = `<span>${keys[0].slice(5).replace('-', '/')}</span><span>${keys[Math.floor(keys.length / 2)].slice(5).replace('-', '/')}</span><span class="text-accent font-bold">今日</span>`;
+
+            // 曜日別 & 時間帯別
+            const { wdAvg, slotCounts, totalSlotRecords } = computeWeekdayAndTimeStats();
+            const wdNames = ['月', '火', '水', '木', '金', '土', '日'];
+            const wdChart = document.getElementById('weekday-chart');
+            wdChart.innerHTML = '';
+
+            let bestIdx = 0, worstIdx = 0;
+            wdAvg.forEach((v, i) => {
+                if (v > wdAvg[bestIdx]) bestIdx = i;
+                if (v < wdAvg[worstIdx]) worstIdx = i;
+            });
+
+            document.getElementById('weekday-badges').innerHTML = `
+                <span class="text-[10px] font-bold btn-accent-soft px-2 py-0.5 rounded-full">最強: ${wdNames[bestIdx]}曜 (${wdAvg[bestIdx]}%)</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">要注意: ${wdNames[worstIdx]}曜</span>
+            `;
+
+            wdAvg.forEach((v, i) => {
+                const barStyle = i === bestIdx
+                    ? 'background: linear-gradient(180deg, var(--accent-1), var(--accent-2));'
+                    : (i === worstIdx ? 'background: #fb7185; opacity: 0.75;' : 'background: var(--accent-1); opacity: 0.45;');
+                wdChart.innerHTML += `
+                    <div class="flex-1 h-full flex flex-col justify-end items-center gap-1">
+                        <span class="text-[9px] text-sub font-bold">${v}%</span>
+                        <div class="chart-bar w-full max-w-[22px] rounded-t-lg" style="height:${Math.max(v, 6)}%; ${barStyle}"></div>
+                    </div>
+                `;
+            });
+
+            // 時間帯別チャート
+            const tsChart = document.getElementById('timeslot-chart');
+            tsChart.innerHTML = '';
+            let bestSlot = TIME_SLOTS[0];
+            TIME_SLOTS.forEach(s => {
+                if (slotCounts[s.id] > slotCounts[bestSlot.id]) bestSlot = s;
+            });
+            document.getElementById('golden-time-badge').textContent =
+                totalSlotRecords > 0 ? `ゴールデンタイム: ${bestSlot.label.split(' ')[0]}` : 'データ蓄積中';
+
+            TIME_SLOTS.forEach(s => {
+                const cnt = slotCounts[s.id];
+                const pct = totalSlotRecords > 0 ? Math.round((cnt / totalSlotRecords) * 100) : 0;
+                tsChart.innerHTML += `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="flex items-center gap-1.5 text-main font-bold">
+                                <i data-lucide="${s.icon}" class="w-3.5 h-3.5 text-accent"></i>
+                                ${s.label}
+                            </span>
+                            <span class="text-sub font-bold">${cnt}回 (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--ring-track)">
+                            <div class="h-full rounded-full accent-bar-grad" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 目標別パフォーマンス
+            const perfEl = document.getElementById('an-goal-performance');
+            perfEl.innerHTML = '';
+            const intLabels = { low: '低', medium: '中', high: '高' };
+            state.goals.forEach(g => {
+                const st = getGoalStats(g, state.analyticsPeriod);
+                perfEl.innerHTML += `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-extrabold text-main">${escapeHtml(g.title)}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] theme-subtle px-2 py-0.5 rounded-full text-sub">連続 ${st.streak}日</span>
+                                <span class="text-[10px] theme-subtle px-2 py-0.5 rounded-full text-sub">強度:${intLabels[st.topIntensity]}</span>
+                                <span class="font-extrabold text-accent">${st.avg}%</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--ring-track)">
+                            <div class="h-full rounded-full accent-bar-grad" style="width:${st.avg}%"></div>
+                        </div>
+                        <p class="text-[10px] text-muted text-right">開始日(${g.createdAt.slice(5).replace('-', '/')})以降: ${st.activeDays}/${st.totalDays}日実施</p>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        // =========================================================
+        // Gemini API連動 AIアルゴリズム診断 ＋ ローカルフォールバック
+        // =========================================================
+        async function runAIDiagnosis() {
+            const btn = document.getElementById('btn-run-ai');
+            const box = document.getElementById('ai-diagnosis-content');
+            const badge = document.getElementById('ai-mode-badge');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>分析中...</span>`;
+            lucide.createIcons();
+
+            box.innerHTML = `<p class="text-sub animate-pulse">あなたの継続データ・曜日傾向・時間帯・振り返りログを多角的に分析しています...</p>`;
+
+            // 分析用サマリーデータを構築
+            const { wdAvg, slotCounts } = computeWeekdayAndTimeStats();
+            const wdNames = ['月', '火', '水', '木', '金', '土', '日'];
+            const goalSummaries = state.goals.map(g => {
+                const st = getGoalStats(g, 'week');
+                return `・${g.title}(開始:${g.createdAt}): 直近7日平均${st.avg}%, 連続${st.streak}日, よく使う強度:${st.topIntensity}`;
+            }).join('\n');
+
+            const recentMemos = Object.keys(state.memos).sort().reverse().slice(0, 7)
+                .map(k => `・${k}: ${state.memos[k]}`).join('\n') || 'なし';
+
+            const prompt = `あなたは行動科学と習慣化のプロフェッショナルAIコーチです。以下のユーザーの継続データと振り返りログを深く分析し、親身で具体的、かつモチベーションが上がるアドバイスを日本語で作成してください。
+
+【ユーザーデータ】
+- 直近7日間の総合平均達成率: ${getOverallAverage('week')}%
+- 直近30日間の総合平均達成率: ${getOverallAverage('month')}%
+- 現在の連続継続日数: ${getGlobalStreak()}日
+- 目標別の状況:
+${goalSummaries}
+- 曜日別の平均達成率: ${wdNames.map((n, i) => `${n}:${wdAvg[i]}%`).join(', ')}
+- 時間帯別の実行回数: 朝:${slotCounts.morning}回, 昼:${slotCounts.noon}回, 夕方:${slotCounts.evening}回, 夜:${slotCounts.night}回, 深夜:${slotCounts.late}回
+- 最近の振り返り一言ログ:
+${recentMemos}
+
+【出力フォーマット】
+以下の4つの見出しを使って、全体で400〜550文字程度で分かりやすくまとめてください（マークダウンの記号は最小限にして読みやすく）。振り返りログに書かれた内容にも具体的に触れてください。
+1. 現在の強みと傾向
+2. 挫折リスクの予兆分析
+3. 振り返りログを踏まえた明日からのおすすめアクション
+4. パーソナル応援メッセージ`;
+
+            const userApiKey = getSavedGeminiApiKey();
+            // ユーザー設定キーがあれば gemini-2.5-flash、未設定時はプレビュー組み込みキー(gemini-3-flash-preview)を試行
+            const apiUrl = userApiKey
+                ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(userApiKey)}`
+                : `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
+
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    systemInstruction: {
+                        parts: [{ text: "温かく的確な日本語で、習慣化アプリの専属AIコーチとして回答してください。" }]
+                    }
+                };
+
+                // 指数バックオフ付きリトライ
+                let response = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) break;
+                    if (response.status === 400 || response.status === 401 || response.status === 403) break;
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                }
+
+                if (!response || !response.ok) throw new Error('API unavailable');
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('Empty response');
+
+                badge.textContent = '✨ Gemini AI モード';
+                box.innerHTML = `<div class="whitespace-pre-line text-main leading-relaxed">${escapeHtml(text)}</div>`;
+                playSound('complete');
+            } catch (err) {
+                // 高度なローカル診断エンジンへ自動フォールバック
+                badge.textContent = '⚡ ローカル分析モード';
+                box.innerHTML = buildLocalDetailedDiagnosis(wdAvg, slotCounts);
+                playSound('complete');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="wand-2" class="w-3.5 h-3.5"></i><span>再診断する</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function buildLocalDetailedDiagnosis(wdAvg, slotCounts) {
+            const wdNames = ['月', '火', '水', '木', '金', '土', '日'];
+            let bestWd = 0, worstWd = 0;
+            wdAvg.forEach((v, i) => {
+                if (v > wdAvg[bestWd]) bestWd = i;
+                if (v < wdAvg[worstWd]) worstWd = i;
+            });
+
+            let bestSlot = TIME_SLOTS[0];
+            TIME_SLOTS.forEach(s => { if (slotCounts[s.id] > slotCounts[bestSlot.id]) bestSlot = s; });
+
+            let bestGoal = null, lowGoal = null;
+            state.goals.forEach(g => {
+                const st = getGoalStats(g, 'week');
+                if (!bestGoal || st.avg > bestGoal.avg) bestGoal = { title: g.title, ...st };
+                if (!lowGoal || st.avg < lowGoal.avg) lowGoal = { title: g.title, ...st };
+            });
+
+            const weekAvg = getOverallAverage('week');
+            const streak = getGlobalStreak();
+
+            return `
+                <div class="space-y-2.5">
+                    <div>
+                        <p class="font-extrabold text-accent mb-0.5">1. 現在の強み</p>
+                        <p>直近7日間の総合達成率は<strong>${weekAvg}%</strong>、連続記録は<strong>${streak}日</strong>です。${bestGoal ? `特に「<strong>${escapeHtml(bestGoal.title)}</strong>」が平均${bestGoal.avg}%と安定しており、あなたの習慣化の軸になっています。` : ''}また、<strong>${wdNames[bestWd]}曜日（${wdAvg[bestWd]}%）</strong>と<strong>${bestSlot.label.split(' ')[0]}</strong>の実行力が高く、自分のリズムを掴めています。</p>
+                    </div>
+                    <div>
+                        <p class="font-extrabold text-amber-400 mb-0.5">2. 挫折リスクの予兆分析</p>
+                        <p>データ上、<strong>${wdNames[worstWd]}曜日（${wdAvg[worstWd]}%）</strong>にペースが落ちやすい傾向が見られます。${lowGoal && lowGoal.avg < 65 ? `また「<strong>${escapeHtml(lowGoal.title)}</strong>」が${lowGoal.avg}%とやや負荷が高めになっている可能性があります。` : '全体的には良好ですが、疲労が溜まる日のハードル調整が鍵になります。'}</p>
+                    </div>
+                    <div>
+                        <p class="font-extrabold text-emerald-400 mb-0.5">3. 明日からのおすすめアクション</p>
+                        <p>まずは最も成功しやすい<strong>${bestSlot.label.split(' ')[0]}</strong>に「${lowGoal ? escapeHtml(lowGoal.title) : '最優先の目標'}」を配置してみましょう。そして崩れやすい<strong>${wdNames[worstWd]}曜日</strong>は、あらかじめ強度を<strong>「低（最小ハードル）」</strong>に設定してゼロの日を防ぐ戦略が効果的です。</p>
+                    </div>
+                    <div>
+                        <p class="font-extrabold text-main mb-0.5">4. 応援メッセージ</p>
+                        <p class="text-sub">完璧を目指すより「10%でも今日を繋ぐ」ことが365日継続の秘訣です。今の調子で一歩ずつ積み上げていきましょう！</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================
+        // TAB 4: SETTINGS (着せ替え・バックアップ・その他)
+        // =========================================================
+        function renderSettingsView() {
+            // Gemini APIキー設定状態の反映
+            const savedKey = getSavedGeminiApiKey();
+            const keyInput = document.getElementById('gemini-api-key-input');
+            const statusBadge = document.getElementById('api-key-status-badge');
+            if (keyInput && document.activeElement !== keyInput) {
+                keyInput.value = savedKey;
+            }
+            if (statusBadge) {
+                if (savedKey) {
+                    statusBadge.textContent = '✨ 設定済み';
+                    statusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full btn-accent-soft';
+                } else {
+                    statusBadge.textContent = '未設定';
+                    statusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full theme-subtle text-sub';
+                }
+            }
+
+            const picker = document.getElementById('theme-picker');
+            picker.innerHTML = '';
+
+            THEMES.forEach(t => {
+                const isActive = state.theme === t.id;
+                const btn = document.createElement('button');
+                btn.onclick = () => applyTheme(t.id, true);
+                btn.className = `spring-btn flex items-center justify-between p-3 rounded-2xl text-left transition ${
+                    isActive ? 'btn-accent-soft' : 'theme-subtle'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="flex -space-x-1.5">
+                            ${t.colors.map(c => `<span class="w-5 h-5 rounded-full border border-white/40 shadow-sm" style="background:${c}"></span>`).join('')}
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold text-main">${t.name}</p>
+                            <p class="text-[10px] text-sub">${t.desc}</p>
+                        </div>
+                    </div>
+                    ${isActive ? `<i data-lucide="check-circle-2" class="w-4 h-4 text-accent shrink-0"></i>` : ''}
+                `;
+                picker.appendChild(btn);
+            });
+
+            // 効果音トグル
+            const sBtn = document.getElementById('settings-sound-btn');
+            const knob = document.getElementById('settings-sound-knob');
+            if (state.soundEnabled) {
+                sBtn.style.background = 'var(--accent-1)';
+                knob.style.transform = 'translateX(20px)';
+            } else {
+                sBtn.style.background = 'var(--ring-track)';
+                knob.style.transform = 'translateX(0px)';
+            }
+            lucide.createIcons();
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            renderSettingsView();
+            if (state.soundEnabled) playSound('complete');
+            showToast(state.soundEnabled ? '効果音をオンにしました' : '効果音をオフにしました');
+        }
+
+        // Gemini APIキー管理機能
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('gemini-api-key-input');
+            const icon = document.getElementById('api-key-eye-icon');
+            if (!input) return;
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            if (icon) icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+            lucide.createIcons();
+        }
+
+        function saveGeminiApiKey() {
+            const input = document.getElementById('gemini-api-key-input');
+            const val = (input ? input.value : '').trim();
+            if (!val) {
+                showToast('APIキーを入力してください');
+                return;
+            }
+            try {
+                localStorage.setItem(API_KEY_STORAGE, val);
+                playSound('complete');
+                renderSettingsView();
+                showToast('Gemini APIキーを端末に保存しました');
+            } catch (e) {
+                showToast('保存に失敗しました');
+            }
+        }
+
+        function deleteGeminiApiKey() {
+            try {
+                localStorage.removeItem(API_KEY_STORAGE);
+                const input = document.getElementById('gemini-api-key-input');
+                if (input) input.value = '';
+                const resEl = document.getElementById('api-test-result');
+                if (resEl) resEl.classList.add('hidden');
+                playSound('tap');
+                renderSettingsView();
+                showToast('APIキーを削除しました');
+            } catch (e) {}
+        }
+
+        async function testGeminiApiKey() {
+            const input = document.getElementById('gemini-api-key-input');
+            const key = (input ? input.value : '').trim() || getSavedGeminiApiKey();
+            const btn = document.getElementById('btn-test-api');
+            const resEl = document.getElementById('api-test-result');
+
+            if (!key) {
+                showToast('先にAPIキーを入力してください');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'テスト中...';
+            resEl.classList.remove('hidden');
+            resEl.className = 'text-[11px] font-bold px-3 py-2 rounded-xl theme-subtle text-sub';
+            resEl.textContent = 'Gemini APIへ接続を確認しています...';
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: '接続テストです。「OK」とだけ返答してください。' }] }]
+                    })
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                if (!data?.candidates?.[0]?.content?.parts?.[0]?.text) throw new Error('Invalid response');
+
+                localStorage.setItem(API_KEY_STORAGE, key);
+                renderSettingsView();
+                resEl.className = 'text-[11px] font-bold px-3 py-2 rounded-xl btn-accent-soft';
+                resEl.textContent = '接続成功！✨ Gemini AI モードが利用可能です。';
+                playSound('complete');
+            } catch (e) {
+                resEl.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30';
+                resEl.textContent = '接続に失敗しました。APIキーが正しいか確認してください。';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '接続テスト';
+            }
+        }
+
+        // バックアップ & 復元
+        function downloadBackupJson() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `365-streak-backup-${getTodayKey()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            playSound('complete');
+            showToast('バックアップJSONを保存しました');
+        }
+
+        function copyBackupText() {
+            const dataStr = JSON.stringify(state);
+            const ta = document.createElement('textarea');
+            ta.value = dataStr;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                playSound('complete');
+                showToast('バックアップテキストをコピーしました');
+            } catch (e) {
+                showToast('コピーに失敗しました');
+            }
+            ta.remove();
+        }
+
+        function handleRestoreFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                applyRestoredJson(e.target.result);
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function openRestoreTextModal() {
+            document.getElementById('restore-textarea').value = '';
+            document.getElementById('restore-text-modal').classList.remove('hidden');
+            document.getElementById('restore-text-modal').classList.add('flex');
+        }
+
+        function closeRestoreTextModal() {
+            document.getElementById('restore-text-modal').classList.add('hidden');
+            document.getElementById('restore-text-modal').classList.remove('flex');
+        }
+
+        function confirmRestoreFromText() {
+            const raw = document.getElementById('restore-textarea').value.trim();
+            if (!raw) return;
+            if (applyRestoredJson(raw)) {
+                closeRestoreTextModal();
+            }
+        }
+
+        function applyRestoredJson(rawText) {
+            try {
+                const parsed = JSON.parse(rawText);
+                if (!parsed || !Array.isArray(parsed.goals)) throw new Error('Invalid format');
+                state = { ...state, ...parsed };
+                saveState();
+                applyTheme(state.theme || 'neon-cyan', false);
+                switchTab('streaks');
+                playSound('complete');
+                showToast('データを正常に復元しました！');
+                return true;
+            } catch (e) {
+                showToast('JSONの形式が正しくありません');
+                return false;
+            }
+        }
+
+        // =========================================================
+        // 目標追加・編集モーダル & 汎用確認モーダル
+        // =========================================================
+        function openGoalModal(goalId = null) {
+            const form = document.getElementById('goal-form');
+            form.reset();
+            document.getElementById('edit-goal-id').value = goalId || '';
+
+            if (goalId) {
+                const g = state.goals.find(x => x.id === goalId);
+                if (g) {
+                    document.getElementById('goal-modal-title').textContent = '目標を編集';
+                    document.getElementById('input-title').value = g.title;
+                    document.getElementById('input-low').value = g.tasks.low;
+                    document.getElementById('input-medium').value = g.tasks.medium;
+                    document.getElementById('input-high').value = g.tasks.high;
+                }
+            } else {
+                document.getElementById('goal-modal-title').textContent = '新しい目標を追加';
+            }
+
+            document.getElementById('goal-modal').classList.remove('hidden');
+            document.getElementById('goal-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeGoalModal() {
+            document.getElementById('goal-modal').classList.add('hidden');
+            document.getElementById('goal-modal').classList.remove('flex');
+        }
+
+        function handleSaveGoal(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-goal-id').value;
+            const title = document.getElementById('input-title').value.trim();
+            const low = document.getElementById('input-low').value.trim();
+            const medium = document.getElementById('input-medium').value.trim();
+            const high = document.getElementById('input-high').value.trim();
+            if (!title) return;
+
+            if (editId) {
+                const g = state.goals.find(x => x.id === editId);
+                if (g) {
+                    g.title = title;
+                    g.tasks = { low, medium, high };
+                }
+                showToast(`「${title}」を更新しました`);
+            } else {
+                const todayKey = getTodayKey();
+                state.goals.push({
+                    id: 'goal-' + Date.now(),
+                    title,
+                    createdAt: todayKey, // 途中追加対策：今日を開始日として記録
+                    intensity: 'medium',
+                    tasks: { low, medium, high },
+                    history: { [todayKey]: { progress: 0, intensity: 'medium', timeSlot: null } }
+                });
+                showToast(`「${title}」を追加しました（今日から集計開始）`);
+            }
+
+            saveState();
+            closeGoalModal();
+            playSound('complete');
+            renderStreaksView();
+        }
+
+        let confirmAction = null;
+        function openConfirmModal(type, payload = null) {
+            const titleEl = document.getElementById('confirm-title');
+            const msgEl = document.getElementById('confirm-message');
+            const okBtn = document.getElementById('confirm-ok-btn');
+
+            if (type === 'demo') {
+                titleEl.textContent = 'デモデータを再生成しますか？';
+                msgEl.textContent = '現在の記録はリセットされ、過去21日分のリアルな達成履歴・時間帯データ・振り返りメモが生成されます。';
+                okBtn.textContent = '再生成する';
+                confirmAction = () => {
+                    const curTheme = state.theme;
+                    state = createDemoState(21);
+                    state.theme = curTheme;
+                    saveState();
+                    switchTab('streaks');
+                    showToast('過去21日分のデモデータを生成しました');
+                };
+            } else if (type === 'clear') {
+                titleEl.textContent = '全データを消去しますか？';
+                msgEl.textContent = 'すべての目標と履歴が削除され、真っさらな状態からスタートします。必要なら先にバックアップしてください。';
+                okBtn.textContent = '全消去する';
+                confirmAction = () => {
+                    state.goals = [];
+                    state.memos = {};
+                    saveState();
+                    switchTab('streaks');
+                    showToast('全データを消去しました');
+                };
+            } else if (type === 'deleteGoal') {
+                const g = state.goals.find(x => x.id === payload);
+                titleEl.textContent = '目標を削除しますか？';
+                msgEl.textContent = `「${g ? g.title : ''}」とこれまでの履歴を削除します。`;
+                okBtn.textContent = '削除する';
+                confirmAction = () => {
+                    state.goals = state.goals.filter(x => x.id !== payload);
+                    saveState();
+                    renderStreaksView();
+                    showToast('目標を削除しました');
+                };
+            }
+
+            okBtn.onclick = () => {
+                if (confirmAction) confirmAction();
+                closeConfirmModal();
+                playSound('tap');
+            };
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-modal').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+        }
+
+        // トースト通知
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        function renderTodayDate() {
+            const now = new Date();
+            document.getElementById('today-date').textContent =
+                `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 (${WEEKDAYS_JP[now.getDay()]})`;
+        }
+
+        // =========================================================
+        // 初期化
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderTodayDate();
+            renderStreaksView();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
